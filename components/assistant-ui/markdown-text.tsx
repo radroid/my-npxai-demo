@@ -240,7 +240,7 @@ const defaultComponents = memoizeMarkdownComponents({
 	h1: ({ className, children, ...props }) => (
 		<h1
 			className={cn(
-				"aui-md-h1 mb-2 scroll-m-20 font-semibold text-base first:mt-0 last:mb-0",
+				"aui-md-h1 mt-6 mb-3 scroll-m-20 font-semibold text-xl tracking-tight first:mt-0 last:mb-0",
 				className,
 			)}
 			{...props}
@@ -251,7 +251,7 @@ const defaultComponents = memoizeMarkdownComponents({
 	h2: ({ className, children, ...props }) => (
 		<h2
 			className={cn(
-				"aui-md-h2 mt-3 mb-1.5 scroll-m-20 font-semibold text-sm first:mt-0 last:mb-0",
+				"aui-md-h2 mt-6 mb-2 scroll-m-20 font-semibold text-lg tracking-tight first:mt-0 last:mb-0",
 				className,
 			)}
 			{...props}
@@ -262,7 +262,7 @@ const defaultComponents = memoizeMarkdownComponents({
 	h3: ({ className, children, ...props }) => (
 		<h3
 			className={cn(
-				"aui-md-h3 mt-2.5 mb-1 scroll-m-20 font-semibold text-sm first:mt-0 last:mb-0",
+				"aui-md-h3 mt-5 mb-1.5 scroll-m-20 font-semibold text-base first:mt-0 last:mb-0",
 				className,
 			)}
 			{...props}
@@ -273,7 +273,7 @@ const defaultComponents = memoizeMarkdownComponents({
 	h4: ({ className, children, ...props }) => (
 		<h4
 			className={cn(
-				"aui-md-h4 mt-2 mb-1 scroll-m-20 font-medium text-sm first:mt-0 last:mb-0",
+				"aui-md-h4 mt-4 mb-1 scroll-m-20 font-semibold text-[15px] first:mt-0 last:mb-0",
 				className,
 			)}
 			{...props}
@@ -305,10 +305,7 @@ const defaultComponents = memoizeMarkdownComponents({
 	),
 	p: ({ className, children, ...props }) => (
 		<p
-			className={cn(
-				"aui-md-p my-2.5 leading-normal first:mt-0 last:mb-0",
-				className,
-			)}
+			className={cn("aui-md-p my-3 first:mt-0 last:mb-0", className)}
 			{...props}
 		>
 			{renderWithCitations(children)}
@@ -436,7 +433,7 @@ const defaultComponents = memoizeMarkdownComponents({
 		/>
 	),
 	li: ({ className, children, ...props }) => (
-		<li className={cn("aui-md-li leading-normal", className)} {...props}>
+		<li className={cn("aui-md-li my-1", className)} {...props}>
 			{renderWithCitations(children)}
 		</li>
 	),

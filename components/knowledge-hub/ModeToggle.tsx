@@ -24,7 +24,7 @@ export function ModeToggle({ mode, onModeChange }: ModeToggleProps) {
 		// useSemanticElements rejects role="group" on a div, and a fieldset
 		// brings default-style baggage — the two labelled buttons are
 		// self-describing.
-		<div className="inline-flex w-fit items-center gap-0.5 rounded-full border border-border bg-surface-2 p-0.5">
+		<div className="inline-flex w-fit items-center gap-0.5 rounded-full bg-surface-2 p-0.5">
 			{OPTIONS.map((opt) => {
 				const active = mode === opt.mode;
 				return (

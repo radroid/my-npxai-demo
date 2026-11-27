@@ -1,5 +1,6 @@
 "use client";
 
+import { ThreadListPrimitive, useAuiState } from "@assistant-ui/react";
 import {
 	BookOpen,
 	FileText,
@@ -9,6 +10,7 @@ import {
 	Moon,
 	PanelLeftClose,
 	PanelLeftOpen,
+	SquarePen,
 	Sun,
 	X,
 } from "lucide-react";
@@ -56,6 +58,7 @@ export function AppShell({
 }) {
 	const [mobileOpen, setMobileOpen] = useState(false);
 	const [collapsed, setCollapsed] = useState(false);
+	const pathname = usePathname();
 
 	useEffect(() => {
 		try {
@@ -73,7 +76,7 @@ export function AppShell({
 		});
 
 	return (
-		<div className="flex h-dvh w-full gap-2 overflow-hidden bg-bg p-2 text-fg npx:bg-transparent">
+		<div className="flex h-dvh w-full overflow-hidden bg-bg text-fg md:gap-2 md:p-2 npx:bg-transparent">
 			<aside
 				aria-label="App sidebar"
 				className={`hidden shrink-0 flex-col overflow-hidden rounded-xl border border-border bg-surface transition-[width] duration-200 md:flex ${
@@ -105,22 +108,30 @@ export function AppShell({
 			</Sheet>
 
 			<main className="flex min-w-0 flex-1 flex-col overflow-hidden">
-				<header className="flex h-11 shrink-0 items-center gap-2 rounded-xl border border-border bg-surface px-3 mb-3 md:hidden">
+				{/* Mobile top bar (Grok / Meta AI style): menu · title · new chat. */}
+				<header className="grid shrink-0 grid-cols-[2.75rem_1fr_2.75rem] items-center px-1.5 pt-[env(safe-area-inset-top)] md:hidden">
 					<button
 						type="button"
 						aria-label={mobileOpen ? "Close menu" : "Open menu"}
 						onClick={() => setMobileOpen(true)}
-						className={`${ICON_BTN} h-9 w-9`}
+						className={`${ICON_BTN} h-11 w-11 rounded-full`}
 					>
-						<Menu className="h-4 w-4" aria-hidden="true" />
+						<Menu className="h-5 w-5" aria-hidden="true" />
 					</button>
-					<Link
-						href="/"
-						className="flex items-center gap-2 text-sm font-semibold tracking-tight text-fg"
-					>
-						<BrandMark className="h-5 w-5" />
-						<span>NPXai Demo</span>
-					</Link>
+					<MobileTitle pathname={pathname} />
+					{pathname.startsWith("/knowledge-hub") ? (
+						<ThreadListPrimitive.New asChild>
+							<button
+								type="button"
+								aria-label="New chat"
+								className={`${ICON_BTN} h-11 w-11 rounded-full`}
+							>
+								<SquarePen className="h-5 w-5" aria-hidden="true" />
+							</button>
+						</ThreadListPrimitive.New>
+					) : (
+						<span />
+					)}
 				</header>
 				<div className="min-h-0 flex-1 overflow-hidden">{children}</div>
 			</main>
@@ -258,6 +269,35 @@ function AppSidebarContent({
 	);
 }
 
+// Centre of the mobile top bar: the open thread's title on the Knowledge Hub
+// (like Grok / Meta AI), otherwise the app name.
+function MobileTitle({ pathname }: { pathname: string }) {
+	const threadTitle = useAuiState((s) => s.threadListItem.title);
+	const isEmpty = useAuiState((s) => s.thread.isEmpty);
+	const onHub = pathname.startsWith("/knowledge-hub");
+	const title =
+		onHub && !isEmpty && threadTitle && threadTitle !== "New thread"
+			? threadTitle
+			: null;
+	return (
+		<div className="flex min-w-0 items-center justify-center">
+			{title ? (
+				<span className="truncate px-2 text-center font-medium text-fg text-sm">
+					{title}
+				</span>
+			) : (
+				<Link
+					href="/"
+					className="flex items-center gap-2 rounded-md text-sm font-semibold tracking-tight text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+				>
+					<BrandMark className="h-5 w-5" />
+					<span>NPXai Demo</span>
+				</Link>
+			)}
+		</div>
+	);
+}
+
 // Pathname-aware contextual slot: fills the middle of the expanded sidebar
 // with content tied to the active app. Knowledge Hub → thread history,
 // Generator → recent reports. On other routes the rail collapses to an
@@ -272,7 +312,7 @@ function ContextualRail({
 	let body: ReactNode = null;
 	let label: string | null = null;
 	if (pathname.startsWith("/knowledge-hub")) {
-		label = "Threads";
+		label = "Chats";
 		// The thread list loads inside the assistant-ui runtime itself — the
 		// ThreadListPrimitive.Items iteration simply renders zero rows until
 		// the adapter's list() call resolves, and the sidebar already has an

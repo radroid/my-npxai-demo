@@ -111,6 +111,11 @@ Legend: `[ ]` todo · `[x]` done · `[~]` in progress · `[!]` blocked (explain 
 - [ ] **CNSC battery #21/#26:** re-key them to the current editions when v2 ships, or keep them legacy-only.
 - [ ] Live-verify the Sources picker, notice buttons, citation chips and the Sources panel in **light and dark** once v2 is on (local: `KH_SOURCE_CORPUS=v2` in `.env.local` plus a dev-server restart, which agents don't do).
 
+### Chat redesign (2026-11-27, Raj: "match Grok / Meta AI on desktop and mobile")
+- [x] Knowledge Hub chat restyle: centred greeting + composer on an empty thread, docked composer after; plain assistant text, right-aligned user bubbles; Regenerate + Copy/Edit actions; shimmer "thinking" line; bigger reading type; dead attachment button removed; Chat/Artifact toggle + source picker inside the composer
+- [x] Mobile: borderless top bar (menu · thread title · new chat), safe-area padding, 16px inputs (no iOS zoom), thread rename/delete visible on touch
+- [ ] Visual check in light + dark on desktop and phone width against a running dev server (none was running in the agent's worktree)
+
 ### Tuesday Apr 21 — Outreach (paused behind Phase 6 completion)
 - [ ] 9 AM — LinkedIn DM to Kshitij Ahuja
 - [ ] 11 AM — LinkedIn DM to Bharath Nangia

@@ -119,7 +119,7 @@ export function ArtifactWorkbench({ modeToggle }: ArtifactWorkbenchProps) {
 	return (
 		<div ref={rootRef} className="flex h-full flex-col">
 			<div className="min-h-0 flex-1 overflow-y-auto px-4 pt-4">
-				<div className="mx-auto flex h-full w-full max-w-[44rem] flex-col">
+				<div className="mx-auto flex h-full w-full max-w-[48rem] flex-col">
 					{status === "error" && error ? (
 						<ErrorState
 							error={error}
@@ -137,14 +137,13 @@ export function ArtifactWorkbench({ modeToggle }: ArtifactWorkbenchProps) {
 				</div>
 			</div>
 
-			<div className="mx-auto flex w-full max-w-[44rem] flex-col gap-2 px-4 pt-3 pb-4 md:pb-6">
-				{modeToggle}
+			<div className="mx-auto flex w-full max-w-[48rem] flex-col gap-2 px-3 pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] sm:px-4">
 				<form
 					onSubmit={(e) => {
 						e.preventDefault();
 						submit(input);
 					}}
-					className="flex w-full flex-col gap-2 rounded-3xl border bg-background p-2.5 transition-shadow focus-within:border-ring/75 focus-within:ring-2 focus-within:ring-ring/20"
+					className="flex w-full flex-col gap-1 rounded-[28px] border border-border bg-surface p-2 shadow-sm transition-[border-color,box-shadow] focus-within:border-border-strong focus-within:shadow-md"
 				>
 					<textarea
 						value={input}
@@ -160,20 +159,18 @@ export function ArtifactWorkbench({ modeToggle }: ArtifactWorkbenchProps) {
 						rows={1}
 						maxLength={INPUT_MAX_LENGTH}
 						disabled={running}
-						className="max-h-32 min-h-10 w-full resize-none bg-transparent px-1.75 py-1 text-sm outline-none placeholder:text-muted-foreground/80 disabled:opacity-60"
+						className="max-h-48 min-h-11 w-full resize-none bg-transparent px-3 pt-2 pb-1 text-base text-fg leading-6 outline-none placeholder:text-fg-muted disabled:opacity-60 md:text-[15px]"
 					/>
-					<div className="flex items-center justify-between">
-						<span className="px-1.5 text-[11px] text-fg-muted">
-							{running
-								? "Generating — Esc or Stop to cancel."
-								: "One question → one downloadable HTML explainer."}
-						</span>
+					<div className="flex items-end justify-between gap-2">
+						<div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 pl-1">
+							{modeToggle}
+						</div>
 						{running ? (
 							<button
 								type="button"
 								onClick={stop}
 								aria-label="Stop generating"
-								className="inline-flex size-8 items-center justify-center rounded-full bg-brand text-white transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+								className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-fg text-bg transition-colors hover:bg-fg/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
 							>
 								<SquareIcon
 									aria-hidden="true"
@@ -185,13 +182,18 @@ export function ArtifactWorkbench({ modeToggle }: ArtifactWorkbenchProps) {
 								type="submit"
 								disabled={!input.trim()}
 								aria-label="Generate artifact"
-								className="inline-flex size-8 items-center justify-center rounded-full bg-brand text-white transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-50"
+								className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-fg text-bg transition-colors hover:bg-fg/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:bg-fg/15 disabled:text-fg-muted"
 							>
 								<ArrowUpIcon aria-hidden="true" className="size-4" />
 							</button>
 						)}
 					</div>
 				</form>
+				<p className="px-2 text-center text-[11px] text-fg-muted">
+					{running
+						? "Generating. Press Esc or Stop to cancel."
+						: "One question, one downloadable HTML explainer."}
+				</p>
 			</div>
 		</div>
 	);
@@ -276,7 +278,7 @@ const ArtifactViewer: FC<{
 		// Thread-scoped variable. Rendered here, outside any Thread root, the
 		// var was previously invalid-at-computed-value-time (falls back to
 		// `max-width: none`), silently relying on this column's own
-		// `max-w-[44rem]` ancestor cap to look right. Define the variable
+		// `max-w-[48rem]` ancestor cap to look right. Define the variable
 		// locally so SourcesPanel resolves it correctly on its own, regardless
 		// of ancestor structure.
 		<div

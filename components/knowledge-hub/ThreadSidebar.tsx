@@ -13,7 +13,7 @@ import {
 	useAui,
 	useAuiState,
 } from "@assistant-ui/react";
-import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { PencilIcon, SquarePenIcon, Trash2Icon } from "lucide-react";
 import { type KeyboardEvent, useState } from "react";
 
 export function ThreadSidebar({ onNavigate }: { onNavigate?: () => void }) {
@@ -23,10 +23,10 @@ export function ThreadSidebar({ onNavigate }: { onNavigate?: () => void }) {
 				<button
 					type="button"
 					onClick={() => onNavigate?.()}
-					className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-md border border-border bg-surface px-2.5 text-xs text-fg transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+					className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-border bg-surface-2 px-4 font-medium text-fg text-sm transition-colors hover:border-border-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
 				>
-					<PlusIcon className="h-3.5 w-3.5" aria-hidden="true" />
-					New thread
+					<SquarePenIcon className="h-4 w-4" aria-hidden="true" />
+					New chat
 				</button>
 			</ThreadListPrimitive.New>
 			<ul className="-mx-1 flex flex-col gap-0.5 overflow-x-hidden px-1">
@@ -50,7 +50,7 @@ function EmptyHint() {
 	if (hasThreads) return null;
 	return (
 		<li className="px-2 py-2 text-xs text-fg-muted">
-			Threads you start will show up here.
+			Chats you start will show up here.
 		</li>
 	);
 }
@@ -88,7 +88,7 @@ function ThreadRow({ onNavigate }: { onNavigate?: () => void }) {
 	return (
 		<ThreadListItemPrimitive.Root asChild>
 			<li
-				className={`group relative flex items-center gap-1 rounded-md ${
+				className={`group relative flex items-center gap-1 rounded-lg ${
 					isActive
 						? "bg-surface-2"
 						: "hover:bg-surface-2/50 focus-within:bg-surface-2/50"
@@ -114,7 +114,7 @@ function ThreadRow({ onNavigate }: { onNavigate?: () => void }) {
 						<button
 							type="button"
 							onClick={() => onNavigate?.()}
-							className={`min-w-0 flex-1 cursor-pointer truncate px-2.5 py-1.5 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+							className={`min-w-0 flex-1 cursor-pointer truncate rounded-lg px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
 								isActive ? "font-medium text-fg" : "text-fg-muted hover:text-fg"
 							}`}
 							title={title}
@@ -131,7 +131,7 @@ function ThreadRow({ onNavigate }: { onNavigate?: () => void }) {
 					</ThreadListItemPrimitive.Trigger>
 				)}
 				{!editing ? (
-					<div className="mr-1 flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+					<div className="mr-1 flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
 						<button
 							type="button"
 							aria-label="Rename thread"
