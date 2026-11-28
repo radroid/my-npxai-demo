@@ -12,6 +12,7 @@
 
 **Trigger rule for agents:** if a blocker can't be resolved within 24 hours of being identified, or it requires judgment that research can't settle (personal narrative, subjective brand calls, credentials), add a one-line bullet here.
 
+- **Phase 13 MeMo engine — go ahead?** The plan is ready: `docs/phase-13-memo-engine.md`, whose §12 lists your six calls. The main ones are a new paid GPU host (Modal, RunPod or HF Endpoints; Workers AI LoRA is the no-new-vendor fallback), a spend cap (estimate under $50 to train), and whether training on full CNSC text fits your R1 reading.
 - **Phase 12 hosted rollout — authorize?** The code is safe to merge on its own (additive migration; default `KH_SOURCE_CORPUS=legacy`). The publish now also embeds the 25 CNSC guidance REGDOCs from PR #15 (~1.8k chunks, ~$0.12 more); run their local checks in `docs/best-practices-corpus.md` first and review the numbers before authorizing. Rolling out means `db push`, publishing (~$0.40 of embeddings) and flipping Worker vars, following `docs/phase-12-sources.md` §5. Recommended soon: prod's legacy path answers REGDOC-2.1.1 questions from a 2018 *consultation draft* and serves 7 outdated CNSC editions; v2 fixes both.
 - **RAG challenge set:** 10–15 realistic operator questions with the answers and citations you'd accept would make the CNSC battery a better gate for the 26 guidance docs than author-written probes. Optional; the existing battery is the gate until then.
 - **CNSC rights (R1):** the Open Government Licence – Canada dataset entries allow reuse with attribution, but the REGDOC PDFs' inside cover allows extracts "for individual use" only. The register records full_text conditioned on short attributed snippets with a link and no whole-document republication, which is how the app already uses them. Confirm that reading, or switch CNSC to link-only. Two facts bear on it, both raised by the independent review. (a) The public anon-key search RPC returns whole `chunk_text` with no per-caller limit, so bulk extraction of a whole document is possible. That was already true of `match_regdoc_chunks`. (b) REGDOC-2.6.3 records a third-party notice ("adapted from IAEA NS-G-2.12") but is served as full text, and no code displays `third_party_notice` yet.
@@ -118,6 +119,17 @@ Japan's mostly Japanese binding ordinances and Russian full texts remain outside
 
 ---
 
+## Phase 13 — MeMo engine toggle (proposed 2026-11-27, not opened)
+
+Raj asked whether "MeMo: Memory as a Model" (arXiv 2605.15156, NUS with MIT CSAIL, May 2026) can run in this demo behind a large toggle showing which engine answers. The full plan, with the paper's numbers, contracts, UI spec and gates, is in `docs/phase-13-memo-engine.md`. Tasks are in `TODO.md` Phase 13. The phase opens only after Raj answers that doc's §12.
+
+- **Verdict.** A faithful reproduction is not feasible here. It needs a 14B memory model, hundreds of H100-hours per corpus, a permanently hosted GPU endpoint, and up to 16 memory calls per question. A **scaled-down MeMo-style engine is feasible** as a labelled, experimental comparison mode: Qwen2.5-1.5B full SFT on QA synthesized from current CNSC text, served by vLLM on a scale-to-zero GPU host, with the app's chat model as the Executive. It is limited to CNSC and Chat mode.
+- **Load-bearing constraint.** MeMo has no provenance, so it can't cite. MeMo answers carry an "answered from memory" label and a visible memory trace. Sources shown with them come from a separate check run after the answer, and are never shown as citations. Citation-shaped strings are stripped.
+- **Shape.** A new route, `/api/knowledge-hub/memo`, with its own limits, so the RAG route stays byte-identical. A full-width "Answer engine" bar replaces the Knowledge Hub hint strip, and each answer carries an engine badge. Everything sits behind `KH_MEMO_ENGINE` (default off, which means no bar).
+- **Gates.** 0 local spike → 1 data (rights gate + eval-leakage filter) → 2 train + host → 3 engine server (buildable in parallel against a fake endpoint) → 4 UI → 5 rollout on Raj's yes. The ship bar is negative rejection ≥ 95%, zero citation leaks, and warm p95 ≤ 30 s, with correctness reported side by side against RAG.
+
+---
+
 ## Target roles the demo addresses
 
 | Role | Salary | Proven by |
@@ -199,6 +211,7 @@ Japan's mostly Japanese binding ordinances and Russian full texts remain outside
 - **2026-11-27** — **Transport documents answer transport questions only** (Raj). A question that doesn't mention transport (transport/ship/package/consignment/carrier…) and doesn't name REGDOC-2.14.1 doesn't search its two volumes (`lib/sources/topic-scope.ts`, enforced in `retrieveForScope`, tested in `test:sources`). Exclusion, not a penalty, because the penalty was measured not to help.
 - **2026-11-27** — **REGDOC volume naming:** Volume I takes the bare id (as REGDOC-2.11.1 already did); later volumes are `REGDOC-x-VolII`, the form the query parser extracts. REGDOC-2.2.3 keeps `-VolI`, because its bare id is CNSC's separate Radiation Safety Officers document. A bare mention of a series therefore boosts only Volume I; widening it to every volume was rejected because the waste concept hint would then boost all three REGDOC-2.11.1 volumes by 0.2.
 - **2026-11-27** — **REGDOC-2.12.2 (2013) is link-only:** no Open Government Licence dataset lists it, so it falls under the "unknown rights → metadata + link" rule. A replacement REGDOC-2.12.2 is in consultation.
+- **2026-11-27** — **Phase 13 (MeMo engine toggle) planned, not opened.** A scaled-down MeMo-style engine (1.5B memory model, CNSC only, Chat only) runs as a labelled comparison mode next to RAG. It doesn't replace RAG, because MeMo can't cite. Rejected options: a faithful 14B reproduction (hundreds of H100-hours, a permanent GPU endpoint); OpenAI fine-tuning as the memory model (platform closing, no new jobs after 2026-12-15); Workers AI LoRA as the default (only `mistral-7b-instruct-v0.2` remains, and LoRA is weaker than full SFT per the paper; kept as the fallback); serving from the Mac mini. Plan: `docs/phase-13-memo-engine.md`.
 
 ---
 
