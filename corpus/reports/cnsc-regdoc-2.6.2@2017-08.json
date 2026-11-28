@@ -1,0 +1,51 @@
+{
+	"id": "cnsc-regdoc-2.6.2@2017-08",
+	"register_version": "2026-11-27.1",
+	"outcome": "dry-run",
+	"sha256": "8656fcef2a278e47644be49525830c9f3f749bc09812d75f635d1382f796317f",
+	"chunks": 40,
+	"requirement_chunks": 32,
+	"chunks_with_page": 0,
+	"sections_sample": [
+		"Introduction",
+		"Preface",
+		"1.1 Purpose",
+		"1.2 Scope",
+		"1.3 Relevant legislation and regulations",
+		"1.4 National and international standards",
+		"2.0 Background",
+		"3.0 Maintenance Program",
+		"3.1 Program basis",
+		"3.2 Maintenance organization",
+		"3.2.1 Policies, processes and procedures",
+		"3.2.2 Organizational structure",
+		"3.2.3 Training and qualification of workers",
+		"3.2.4 Contract workers",
+		"3.2.5 Maintenance facilities",
+		"3.3 Maintenance activities",
+		"3.3.1 Preventive maintenance",
+		"3.3.2 Corrective maintenance",
+		"3.3.3 Aging management",
+		"3.3.4 Activity optimization",
+		"3.4 SSC monitoring",
+		"3.4.1 Condition monitoring",
+		"3.4.2 Surveillance",
+		"3.4.3 Testing",
+		"3.5 Maintenance work"
+	],
+	"report": {
+		"adapter": "cnsc-html",
+		"parser_version": "cnsc-html@1",
+		"pages": null,
+		"boilerplate_lines_removed": 0,
+		"toc_lines_removed": 0,
+		"warnings": [
+			"some numbered sections have no anchor; their links use the document URL"
+		],
+		"sections": 37,
+		"paragraphs": 589,
+		"chars": 80179,
+		"alpha_ratio": 0.841,
+		"word_like_ratio": 0.995
+	}
+}

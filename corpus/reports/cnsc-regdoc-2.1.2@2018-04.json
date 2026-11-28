@@ -1,0 +1,51 @@
+{
+	"id": "cnsc-regdoc-2.1.2@2018-04",
+	"register_version": "2026-11-27.1",
+	"outcome": "dry-run",
+	"sha256": "b0c2f792d2348162866844d277e5fb2285c356df030637cf4e4351b2e6222b73",
+	"chunks": 44,
+	"requirement_chunks": 7,
+	"chunks_with_page": 0,
+	"sections_sample": [
+		"Preface",
+		"This section provides information for all licensees.",
+		"1.1 Purpose",
+		"1.2 Scope",
+		"1.3 Relevant legislation",
+		"1.4 Relevant national and international standards",
+		"1.4.1 Security culture",
+		"This section contains requirements and guidance applicable to all Class I facilities, and Uranium Mines and Mills.",
+		"2.1 Safety culture governance documentation",
+		"2.2 Ongoing monitoring of safety culture",
+		"This section contains requirements and guidance applicable to Nuclear Power Plants.",
+		"This section provides information for all other licensees.",
+		"3.1 Criteria applicable to safety culture assessment methods",
+		"3.2 Preparing for the safety culture assessment",
+		"3.3 Plan the assessment",
+		"3.3.1 Assessment team selection",
+		"3.3.2 Internal communications strategy",
+		"3.3.3 Assessment framework",
+		"3.3.4 Assessment method selection",
+		"3.4 Data collection",
+		"3.5 Data analysis",
+		"3.6 Assessment report",
+		"3.7 Respond to the assessment and transition to action",
+		"This Appendix provides guidance for all licensees.",
+		"This appendix provides guidance for all licensees."
+	],
+	"report": {
+		"adapter": "cnsc-html",
+		"parser_version": "cnsc-html@1",
+		"pages": null,
+		"boilerplate_lines_removed": 0,
+		"toc_lines_removed": 0,
+		"warnings": [
+			"some numbered sections have no anchor; their links use the document URL"
+		],
+		"sections": 33,
+		"paragraphs": 268,
+		"chars": 63099,
+		"alpha_ratio": 0.823,
+		"word_like_ratio": 0.986
+	}
+}

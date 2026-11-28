@@ -1,0 +1,40 @@
+{
+	"id": "cnsc-regdoc-2.2.1@v2",
+	"register_version": "2026-11-27.1",
+	"outcome": "dry-run",
+	"sha256": "f15cddb0e0067494fd432c7d8d4a51ca1cd9559e9138dbd426c6d00ba4768355",
+	"chunks": 17,
+	"requirement_chunks": 6,
+	"chunks_with_page": 0,
+	"sections_sample": [
+		"Preface",
+		"1.1 Purpose",
+		"1.2 Scope",
+		"1.3 Relevant legislation",
+		"1.4 National and international standards",
+		"2.1 Human performance program",
+		"2.2 Understanding the influences on human performance",
+		"2.3 Managing human performance to strengthen safety",
+		"2.4 Organizational learning",
+		"3.1 Documenting the program’s strategy and practices",
+		"3.2 Implementing a systemic approach",
+		"3.3 Identifying responsibility for human performance",
+		"3.4 Developing and sustaining continual improvement",
+		"Glossary",
+		"References",
+		"CNSC Regulatory Document Series"
+	],
+	"report": {
+		"adapter": "cnsc-html",
+		"parser_version": "cnsc-html@1",
+		"pages": null,
+		"boilerplate_lines_removed": 0,
+		"toc_lines_removed": 0,
+		"warnings": [],
+		"sections": 16,
+		"paragraphs": 136,
+		"chars": 21776,
+		"alpha_ratio": 0.822,
+		"word_like_ratio": 0.995
+	}
+}

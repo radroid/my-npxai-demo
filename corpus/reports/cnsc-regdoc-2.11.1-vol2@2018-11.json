@@ -1,0 +1,42 @@
+{
+	"id": "cnsc-regdoc-2.11.1-vol2@2018-11",
+	"register_version": "2026-11-27.1",
+	"outcome": "dry-run",
+	"sha256": "c326bf22c675633a25ee0b9452902e71c9917c8aeaf34ab94bc5d796680261ba",
+	"chunks": 20,
+	"requirement_chunks": 7,
+	"chunks_with_page": 0,
+	"sections_sample": [
+		"Preface",
+		"1.1 Purpose",
+		"1.2 Scope",
+		"1.3 Relevant regulations",
+		"1.4 National and international standards",
+		"2 Requirements for Managing Mine Waste",
+		"3 Guidance on Managing Mine Waste",
+		"3.1 Guidance on selecting a mine waste management alternative",
+		"3.2 Assessment of alternatives",
+		"3.3 Monitoring",
+		"4 Performance Measurement",
+		"A.1 Purpose",
+		"A.2 Scope",
+		"A.3 Definition",
+		"A.4 Background",
+		"A.5 Policy statement",
+		"References",
+		"CNSC Regulatory Document Series"
+	],
+	"report": {
+		"adapter": "cnsc-html",
+		"parser_version": "cnsc-html@1",
+		"pages": null,
+		"boilerplate_lines_removed": 0,
+		"toc_lines_removed": 0,
+		"warnings": [],
+		"sections": 18,
+		"paragraphs": 101,
+		"chars": 24952,
+		"alpha_ratio": 0.817,
+		"word_like_ratio": 0.983
+	}
+}

@@ -1,0 +1,51 @@
+{
+	"id": "cnsc-regdoc-2.7.2-vol2@2020-08",
+	"register_version": "2026-11-27.1",
+	"outcome": "dry-run",
+	"sha256": "453838936805db0f565a4e9e45aefdc24d771dea6b3cac122b03da299bdfdeb1",
+	"chunks": 140,
+	"requirement_chunks": 87,
+	"chunks_with_page": 0,
+	"sections_sample": [
+		"Introduction",
+		"Preface",
+		"1.1 Purpose",
+		"1.2 Scope",
+		"1.3 Relevant legislation",
+		"2 Technical Requirements – Dosimetry Services for External Radiation",
+		"2.1.1 Torso",
+		"2.1.2 Extremities",
+		"2.2 Minimum measurable dose equivalent",
+		"2.3 Accuracy specifications and uncertainty limits",
+		"2.4 Type testing",
+		"2.4.1 Documentation",
+		"2.5.1 Routine performance tests",
+		"2.5.2 Special performance tests",
+		"2.5.3 Documentation",
+		"2.6 Independent testing",
+		"2.6.1 Accuracy specifications",
+		"3 Technical Requirements – Neutron Dosimetry Services",
+		"3.1 Data and reports",
+		"3.2 Independent testing",
+		"3.3 Performance testing",
+		"3.4 Documentation",
+		"4 Technical Requirements – Dosimetry Services for Internal Radiation",
+		"4.1 Measurement quantities",
+		"4.2 In vitro accuracy and precision specifications"
+	],
+	"report": {
+		"adapter": "cnsc-html",
+		"parser_version": "cnsc-html@1",
+		"pages": null,
+		"boilerplate_lines_removed": 0,
+		"toc_lines_removed": 0,
+		"warnings": [
+			"some numbered sections have no anchor; their links use the document URL"
+		],
+		"sections": 111,
+		"paragraphs": 789,
+		"chars": 132370,
+		"alpha_ratio": 0.792,
+		"word_like_ratio": 0.969
+	}
+}
