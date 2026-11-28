@@ -102,7 +102,7 @@ Legend: `[ ]` todo · `[x]` done · `[~]` in progress · `[!]` blocked (explain 
 
 > Decisions behind each item: `PLAN.md` → Needs human decision. Runbook and evidence: `docs/phase-12-sources.md`.
 
-- [ ] **Authorize the hosted rollout** (`docs/phase-12-sources.md` §5): `db push` of the additive migration → `sources:publish --force` (~$0.40 embeddings) → audit/parity on hosted → `KH_SOURCE_CORPUS=v2` with `KH_COLLECTIONS=cnsc` → then NRC, ONR, EU one at a time. The PR is safe to merge before this; with the default flag nothing changes.
+- [ ] **Authorize the hosted rollout** (`docs/phase-12-sources.md` §5; it now also publishes PR #15's 25 CNSC guidance REGDOCs, so look at their local eval numbers first): `db push` of the additive migration → `sources:publish --force` (~$0.40 embeddings) → audit/parity on hosted → `KH_SOURCE_CORPUS=v2` with `KH_COLLECTIONS=cnsc` → then NRC, ONR, EU one at a time. The PR is safe to merge before this; with the default flag nothing changes.
 - [ ] **CNSC rights (R1):** confirm the "short attributed snippets + link" reading of OGL-Canada vs the PDFs' "individual use" notice, or switch CNSC to link-only.
 - [ ] **IAEA:** request text-use permission (16 standards + 8 IAEA-published Fukushima reports), or confirm they stay link-only.
 - [ ] **NRA (2 docs):** if wanted, download in a browser and run `bun run sources:fetch --import <key>@<version> <file>`, plus a reuse-terms decision. The agent won't spoof a browser UA.
@@ -462,6 +462,17 @@ Legend: `[ ]` todo · `[x]` done · `[~]` in progress · `[!]` blocked (explain 
 - [ ] Re-key CNSC battery cases #21 and #26 to the current REGDOC-2.5.2 / REGDOC-2.1.1 editions once 👤 decides (PLAN → "CNSC battery vs current editions").
 - [ ] Scope resolver residuals (`docs/phase-12-sources.md` §4): oddly cased "US"/"UK", "licensed in Sweden"-style subjects without a rules word, comparisons where only the Canadian side sits in the comparison slot, comparatives outside the comparison list ("tougher"). Consider a small intent classifier only if live logs show these matter; regex rules are at their useful limit.
 - [ ] Run `bun run test:tiers` against a dev server on :3001 (not run in the Phase 12 sessions — the worktree had no server and agents do not start one).
+
+**Gate 6 · CNSC guidance REGDOCs (PR #15, best-practices corpus)**
+- [x] Research and licence-check best-practice sources (CNSC 26 / NRC 15 / IAEA 16); fetch and load the 26 CNSC docs into a local legacy corpus; measure the retrieval shift and write it up (2026-07-15, `docs/best-practices-corpus.md`).
+- [x] Fix the OpenNext CLI invocation that broke the PR #15 Cloudflare build (2026-09-22).
+- [x] Test the shared-series-reference consolidation and add the per-stage workbench (`docs/rag-evaluation-workbench.md`, 2026-09-23; 41 chunks removed, no hit@8 recovery).
+- [x] Register the 26 docs in `corpus/register.json` (v2026-11-27.1) with per-document OGL evidence: 25 text entries pinned, REGDOC-2.12.2 link-only; `sources:publish --dry-run` passes the quality gate for all 25 (1,802 chunks). The v2 adapter keeps Preface and §1.3 (2026-11-27).
+- [x] Delete PR #15's legacy fetcher; point `probe:bp` at `match_source_chunks` and its probes at register doc_refs (2026-11-27).
+- [x] Transport-scope rule in v2 retrieval with tests that fail without it (2026-11-27).
+- [!] Publish the 25 docs locally and run audit, parity, recall, calibrate, the CNSC battery (`eval:sources --suite cnsc --corpus v2 --repeat 3`) and `probe:bp`; compare with `docs/phase-12-sources.md` §4.
+  - Blocked: this Mac mini has no OpenAI key or local Supabase data, and Raj couldn't provide the key on 2026-11-27. Commands are in `docs/best-practices-corpus.md`.
+- [ ] Re-run the legacy chunker pin in `test:sources` on a machine that has `scraped_regdocs/` (it isn't on the Mac mini; nothing in this change touches the legacy chunker).
 
 ---
 
