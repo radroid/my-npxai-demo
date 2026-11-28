@@ -111,6 +111,14 @@ Legend: `[ ]` todo · `[x]` done · `[~]` in progress · `[!]` blocked (explain 
 - [ ] **CNSC battery #21/#26:** re-key them to the current editions when v2 ships, or keep them legacy-only.
 - [ ] Live-verify the Sources picker, notice buttons, citation chips and the Sources panel in **light and dark** once v2 is on (local: `KH_SOURCE_CORPUS=v2` in `.env.local` plus a dev-server restart, which agents don't do).
 
+### OpenAI model migration (planned 2026-11-28, deadline 2027-01-14)
+
+> Plan: `docs/openai-model-migration.md`.
+
+- [ ] **Pick the replacement models** (§7): answers, Generator and titles (recommended `gpt-6-luna`, reasoning off); artifacts (`gpt-6-luna` or `gpt-6.1-terra`, by A/B); eval judge (recommended `gpt-6.1-terra`).
+- [ ] **Say where the Gate 0 probe and the evals run.** They need your OpenAI key, and the Mac mini has none.
+- [ ] **Approve the deploy** after Gate 2 (target mid-December).
+
 ### Tuesday Apr 21 — Outreach (paused behind Phase 6 completion)
 - [ ] 9 AM — LinkedIn DM to Kshitij Ahuja
 - [ ] 11 AM — LinkedIn DM to Bharath Nangia
@@ -473,6 +481,19 @@ Legend: `[ ]` todo · `[x]` done · `[~]` in progress · `[!]` blocked (explain 
 - [!] Publish the 25 docs locally and run audit, parity, recall, calibrate, the CNSC battery (`eval:sources --suite cnsc --corpus v2 --repeat 3`) and `probe:bp`; compare with `docs/phase-12-sources.md` §4.
   - Blocked: this Mac mini has no OpenAI key or local Supabase data, and Raj couldn't provide the key on 2026-11-27. Commands are in `docs/best-practices-corpus.md`.
 - [ ] Re-run the legacy chunker pin in `test:sources` on a machine that has `scraped_regdocs/` (it isn't on the Mac mini; nothing in this change touches the legacy chunker).
+
+### OpenAI model migration (planned 2026-11-28, deadline 2027-01-14)
+
+> Plan, call sites and gates: `docs/openai-model-migration.md`.
+
+- [!] **Gate 0:** `scripts/model-probe.ts` checks parameter acceptance (`temperature`, `max_tokens` vs `max_completion_tokens`, `reasoning_effort` none/low), reasoning-token counts, TTFT, and `/v1/models` shutdown dates for every candidate and every model we send today. Commit the output.
+  - Blocked on 👤 "Say where the Gate 0 probe and the evals run".
+- [!] **Gate 1:** add a pure `chatParams()` in `lib/openai.ts`, used by all six call sites and the judge, with unit tests against the Gate 0 table. Swap `OPENAI_MODELS`; rebuild `SOURCE_CHAT_MODELS` (drop the dead `gpt-4.1-nano`); have `scripts/rag-eval/config.ts` import the answerer model; set the judge default; add prices; update the tests that pin old ids, plus `README.md`, `.env.example` and the PLAN Stack table.
+  - Blocked on 👤 "Pick the replacement models".
+- [!] **Gate 2:** before/after `eval:rag`, `eval:sources --repeat 3`, `evals:security`, `test:artifact`, and a blind wrong-authority review, all with the new judge on both runs. Report regressions; don't tune them away silently.
+  - Blocked on Gate 1.
+- [!] **Gate 3:** deploy smoke (chat, artifact, Generator, titles) after 👤 approves the deploy.
+  - Blocked on 👤 "Approve the deploy".
 
 ---
 
