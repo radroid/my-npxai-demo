@@ -114,7 +114,8 @@ Legend: `[ ]` todo · `[x]` done · `[~]` in progress · `[!]` blocked (explain 
 ### Chat redesign (2026-11-27, Raj: "match Grok / Meta AI on desktop and mobile")
 - [x] Knowledge Hub chat restyle: centred greeting + composer on an empty thread, docked composer after; plain assistant text, right-aligned user bubbles; Regenerate + Copy/Edit actions; shimmer "thinking" line; bigger reading type; dead attachment button removed; Chat/Artifact toggle + source picker inside the composer
 - [x] Mobile: borderless top bar (menu · thread title · new chat), safe-area padding, 16px inputs (no iOS zoom), thread rename/delete visible on touch
-- [ ] Visual check in light + dark on desktop and phone width against a running dev server (none was running in the agent's worktree)
+- [x] Visual check in light, dark and NPX themes at desktop and phone width (dev server with the chat API faked in the browser; no live OpenAI/Supabase answers)
+- [x] Fable 5.2 design review fixes: one composer that slides from mid-screen to the bottom, chips collapse with it, touch-visible answer actions, continuous thinking shimmer, animated Sources panel, quieter Chat/Artifact switch
 
 ### Tuesday Apr 21 — Outreach (paused behind Phase 6 completion)
 - [ ] 9 AM — LinkedIn DM to Kshitij Ahuja

@@ -94,9 +94,7 @@ export const Thread: FC<{
 					/>
 				</AuiIf>
 				<ThreadScrollToBottom />
-				<AuiIf condition={(s) => s.thread.isEmpty}>
-					<StarterQuestions starters={startersFor(sourceOptions)} />
-				</AuiIf>
+				<FooterStarters starters={startersFor(sourceOptions)} />
 				<div className="fade-in slide-in-from-bottom-3 order-2 animate-in fill-mode-both delay-200 duration-500 md:order-1">
 					<Composer tools={composerHeader} />
 				</div>
@@ -235,6 +233,28 @@ const ThreadWelcome: FC<{ sourceOptions: ScopeOptions | null }> = ({
 	</div>
 );
 
+// The chips stay mounted and collapse (0fr grid row) on the first send, in
+// step with ComposerSpacer, so the composer makes one smooth move instead of
+// jumping when the chips vanish. Collapsed chips are `inert`. On phones the
+// wrapper bleeds to the screen edges so the chip row scrolls edge to edge.
+const FooterStarters: FC<{
+	starters: Array<{ title: string; prompt: string }>;
+}> = ({ starters }) => {
+	const isEmpty = useAuiState((s) => s.thread.isEmpty);
+	return (
+		<div
+			inert={!isEmpty}
+			className={`order-1 grid transition-[grid-template-rows,opacity] duration-500 ease-out motion-reduce:transition-none md:order-2 ${
+				isEmpty ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+			}`}
+		>
+			<div className="-mx-3 min-h-0 overflow-hidden sm:-mx-4 md:mx-0">
+				<StarterQuestions starters={starters} />
+			</div>
+		</div>
+	);
+};
+
 const StarterQuestions: FC<{
 	starters: Array<{ title: string; prompt: string }>;
 }> = ({ starters }) => (
@@ -243,7 +263,7 @@ const StarterQuestions: FC<{
 	// replacing our old launchedRef + setLaunched state. It also calls
 	// `thread.append()` directly instead of stuffing the composer and calling
 	// send, so the text never flashes in the input box.
-	<div className="aui-thread-welcome-suggestions order-1 -mx-3 flex gap-2 overflow-x-auto px-3 pb-3 [scrollbar-width:none] sm:-mx-4 sm:px-4 md:order-2 md:mx-0 md:mt-4 md:flex-wrap md:justify-center md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
+	<div className="aui-thread-welcome-suggestions flex gap-2 overflow-x-auto px-3 pt-1 pb-3 [scrollbar-width:none] sm:px-4 md:mt-4 md:flex-wrap md:justify-center md:overflow-visible md:px-1 md:pt-0 md:pb-1 [&::-webkit-scrollbar]:hidden">
 		{starters.map((s, i) => (
 			<ThreadPrimitive.Suggestion key={s.prompt} prompt={s.prompt} send asChild>
 				<button
