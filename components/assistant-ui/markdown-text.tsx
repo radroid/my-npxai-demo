@@ -29,7 +29,8 @@ const MarkdownTextImpl = () => {
 	return (
 		<MarkdownTextPrimitive
 			remarkPlugins={[remarkGfm]}
-			className="aui-md"
+			// Fades in as the first tokens land, taking over from the thinking line.
+			className="aui-md fade-in animate-in duration-300"
 			components={defaultComponents}
 		/>
 	);
@@ -93,8 +94,11 @@ const ANY_CITATION_RE = new RegExp(
 	"g",
 );
 
+// Plain `inline` (not inline-flex): an atomic inline box lets the browser
+// break the line between the chip and the punctuation after it, leaving a
+// lone "." on the next line. nowrap keeps the chip itself on one line.
 const CHIP_BASE =
-	"mx-0.5 inline-flex items-center rounded-full border px-1.5 py-0 font-mono text-[0.7em] leading-[1.4] align-baseline";
+	"mx-0.5 inline whitespace-nowrap rounded-full border px-1.5 py-0 font-mono text-[0.7em] leading-[1.4] align-baseline";
 const CHIP_REQUIREMENT =
 	"border-requirement/40 bg-requirement/10 text-requirement";
 const CHIP_GUIDANCE = "border-guidance/40 bg-guidance/10 text-guidance";
@@ -240,7 +244,7 @@ const defaultComponents = memoizeMarkdownComponents({
 	h1: ({ className, children, ...props }) => (
 		<h1
 			className={cn(
-				"aui-md-h1 mb-2 scroll-m-20 font-semibold text-base first:mt-0 last:mb-0",
+				"aui-md-h1 mt-6 mb-3 scroll-m-20 font-semibold text-xl tracking-tight first:mt-0 last:mb-0",
 				className,
 			)}
 			{...props}
@@ -251,7 +255,7 @@ const defaultComponents = memoizeMarkdownComponents({
 	h2: ({ className, children, ...props }) => (
 		<h2
 			className={cn(
-				"aui-md-h2 mt-3 mb-1.5 scroll-m-20 font-semibold text-sm first:mt-0 last:mb-0",
+				"aui-md-h2 mt-6 mb-2 scroll-m-20 font-semibold text-lg tracking-tight first:mt-0 last:mb-0",
 				className,
 			)}
 			{...props}
@@ -262,7 +266,7 @@ const defaultComponents = memoizeMarkdownComponents({
 	h3: ({ className, children, ...props }) => (
 		<h3
 			className={cn(
-				"aui-md-h3 mt-2.5 mb-1 scroll-m-20 font-semibold text-sm first:mt-0 last:mb-0",
+				"aui-md-h3 mt-5 mb-1.5 scroll-m-20 font-semibold text-base first:mt-0 last:mb-0",
 				className,
 			)}
 			{...props}
@@ -273,7 +277,7 @@ const defaultComponents = memoizeMarkdownComponents({
 	h4: ({ className, children, ...props }) => (
 		<h4
 			className={cn(
-				"aui-md-h4 mt-2 mb-1 scroll-m-20 font-medium text-sm first:mt-0 last:mb-0",
+				"aui-md-h4 mt-4 mb-1 scroll-m-20 font-semibold text-[15px] first:mt-0 last:mb-0",
 				className,
 			)}
 			{...props}
@@ -305,10 +309,7 @@ const defaultComponents = memoizeMarkdownComponents({
 	),
 	p: ({ className, children, ...props }) => (
 		<p
-			className={cn(
-				"aui-md-p my-2.5 leading-normal first:mt-0 last:mb-0",
-				className,
-			)}
+			className={cn("aui-md-p my-3 first:mt-0 last:mb-0", className)}
 			{...props}
 		>
 			{renderWithCitations(children)}
@@ -436,7 +437,7 @@ const defaultComponents = memoizeMarkdownComponents({
 		/>
 	),
 	li: ({ className, children, ...props }) => (
-		<li className={cn("aui-md-li leading-normal", className)} {...props}>
+		<li className={cn("aui-md-li my-1", className)} {...props}>
 			{renderWithCitations(children)}
 		</li>
 	),

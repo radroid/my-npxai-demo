@@ -20,8 +20,8 @@
 //       components/knowledge-hub/ (comments stripped first — the same file's
 //       header comment legitimately mentions the API by name).
 //   (c) thread.tsx's composerHeader is additive-only: destructured with no
-//       default value, rendered as a bare {composerHeader} expression with
-//       no wrapping element — so undefined renders nothing extra.
+//       default value, passed bare into the composer's tool row — so
+//       undefined renders nothing extra.
 //   (d) the ISSUE-1 regression: the extracted pure mode-reconciliation
 //       predicate (lib/knowledge-hub-mode.ts), plus a source-level check
 //       that KnowledgeHubShell.tsx actually gates setMode("chat") on it
@@ -127,13 +127,19 @@ check(
 		!/composerHeader\s*=/.test(threadSig[1]),
 	threadSig?.[1],
 );
-const footerBody = threadSrc.match(
-	/<ThreadScrollToBottom \/>([\s\S]*?)<Composer \/>/,
+// 2026-11-27 redesign: the toggle moved INTO the composer's tool row. The
+// one composer (it slides from mid-screen to the bottom) must pass
+// composerHeader through bare as `tools`, and the tool slot renders
+// `{tools}` bare, so undefined still renders nothing.
+const composerUses = threadSrc.match(/<Composer tools=\{composerHeader\} \/>/g);
+check(
+	"composerHeader is passed bare to the single composer",
+	composerUses !== null && composerUses.length === 1,
+	composerUses,
 );
 check(
-	"composerHeader renders as a BARE child of ViewportFooter (no wrapping element)",
-	footerBody !== null && footerBody[1].trim() === "{composerHeader}",
-	footerBody?.[1],
+	"Composer renders its tools slot as a bare {tools} expression",
+	/pl-1">\s*\{tools\}\s*<\/div>/.test(threadSrc),
 );
 
 // =============================================================================

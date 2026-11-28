@@ -65,16 +65,12 @@ export function KnowledgeHubShell({
 	return (
 		<>
 			<AutoTitle />
-			<section className="flex h-full w-full flex-col overflow-hidden rounded-xl border border-border bg-bg">
-				<div className="flex h-10 shrink-0 items-center gap-2 border-b border-border bg-surface px-3">
-					<span className="text-xs text-fg-muted">
-						{mode === "chat"
-							? sourceOptions
-								? "Ask a regulatory question — answers cite the exact source, edition and section."
-								: "Ask a regulatory question — answers cite CNSC REGDOCs."
-							: "Generate a self-contained HTML explainer — diagrams, citations, downloadable."}
-					</span>
-				</div>
+			{/* Borderless canvas (Grok / Meta AI style): no card chrome or
+			    caption strip — the welcome screen carries the explanation. */}
+			<section
+				aria-label={mode === "chat" ? "Chat" : "Artifact"}
+				className="flex h-full w-full flex-col overflow-hidden bg-bg md:rounded-xl npx:md:border npx:md:border-border"
+			>
 				<div
 					className={
 						mode === "chat" ? "min-h-0 flex-1 overflow-hidden" : "hidden"

@@ -64,10 +64,10 @@ export function ScopePicker({ options }: { options: ScopeOptions }) {
 				<button
 					type="button"
 					aria-label={`Sources: ${triggerLabel}${scope.historical ? ", including superseded editions" : ""}. Change sources`}
-					className="inline-flex w-fit items-center gap-1.5 rounded-full border border-border bg-surface-2 px-3 py-1 font-medium text-fg text-xs transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+					className="inline-flex w-fit items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 font-medium text-fg text-xs transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
 				>
 					<LibraryIcon aria-hidden="true" className="size-3.5 text-fg-muted" />
-					<span className="text-fg-muted">Sources:</span>
+					<span className="hidden text-fg-muted sm:inline">Sources:</span>
 					<span>{triggerLabel}</span>
 					{scope.historical ? (
 						<span className="rounded-full border border-warning/40 bg-warning/10 px-1.5 text-[10px] text-warning">
@@ -83,7 +83,8 @@ export function ScopePicker({ options }: { options: ScopeOptions }) {
 			<DropdownMenuContent
 				align="start"
 				side="top"
-				className="w-80 border-border bg-surface text-fg"
+				collisionPadding={12}
+				className="w-80 max-w-[calc(100vw-1.5rem)] border-border bg-surface text-fg"
 			>
 				<DropdownMenuLabel className="text-fg-muted text-xs">
 					Answer from

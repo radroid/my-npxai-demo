@@ -201,6 +201,8 @@ Japan's mostly Japanese binding ordinances and Russian full texts remain outside
 - **2026-11-27** — **REGDOC-2.12.2 (2013) is link-only:** no Open Government Licence dataset lists it, so it falls under the "unknown rights → metadata + link" rule. A replacement REGDOC-2.12.2 is in consultation.
 
 ---
+- **2026-11-27** — **Chat redesign (Grok / Meta AI style), branch `t3/redesign-chat-interface`:** one composer always in the thread footer (a desktop spacer holds it mid-screen on an empty chat and collapses on first send) instead of two composers; the Chat/Artifact toggle + source picker live inside the composer; the attachment button was removed because the runtime has no attachment adapter; streaming cursor = assistant-ui `dot.css` (the separate caret was dropped).
+- **2026-11-28** — **Chat redesign, finishing pass (moved to the MacBook):** the Artifact surface reuses the chat Thread layout (greeting, chips, spacer-held composer) so switching modes never moves the composer; citation chips are plain `inline` (not `inline-flex`) so punctuation can't orphan; light-theme composer kept as border + shadow on white.
 
 ## Scope guardrails (what we're NOT doing)
 

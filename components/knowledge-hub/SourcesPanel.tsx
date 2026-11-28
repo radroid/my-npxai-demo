@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
+import { ChevronDownIcon } from "lucide-react";
 import { useId, useState } from "react";
 import {
 	COLLECTIONS,
@@ -49,31 +49,38 @@ export function SourcesPanel({ data }: SourcesPanelProps) {
 				onClick={() => setOpen((v) => !v)}
 				aria-expanded={open}
 				aria-controls={bodyId}
-				className="flex w-full items-center justify-between gap-2 rounded-md border border-border bg-surface px-3 py-2 text-left text-xs text-fg-muted transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+				className="inline-flex max-w-full items-center gap-2 rounded-2xl border border-border bg-surface px-3.5 py-1.5 text-left text-fg-muted text-xs transition-colors hover:bg-surface-2 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
 			>
 				<span className="font-medium">
 					Sources · {count} snippet{count === 1 ? "" : "s"}
 					{v2 ? <ScopeLine payload={v2} /> : null}
 				</span>
-				{open ? (
-					<ChevronUpIcon aria-hidden="true" className="size-4 shrink-0" />
-				) : (
-					<ChevronDownIcon aria-hidden="true" className="size-4 shrink-0" />
-				)}
+				<ChevronDownIcon
+					aria-hidden="true"
+					className={`size-4 shrink-0 transition-transform duration-300 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
+				/>
 			</button>
-			{open && (
-				<ol
-					id={bodyId}
-					className="mt-2 space-y-2 rounded-md border border-border bg-surface p-2"
-				>
-					{v2
-						? v2.sources.map((s) => <SourceItemV2 key={s.sid} source={s} />)
-						: (data as { chunks: SourceChunk[] }).chunks.map((c, idx) => (
-								<LegacySourceItem key={c.id} chunk={c} index={idx} />
-							))}
-				</ol>
-			)}
-			{open && v2 ? <Attributions sources={v2.sources} /> : null}
+			{/* Height animates open AND closed: a 0fr → 1fr grid row around an
+			    overflow-hidden child. Closed content is `inert` (unfocusable,
+			    hidden from assistive tech) while it stays mounted. */}
+			<div
+				id={bodyId}
+				inert={!open}
+				className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
+					open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+				}`}
+			>
+				<div className="min-h-0 overflow-hidden">
+					<ol className="mt-2 space-y-2 rounded-2xl border border-border bg-surface p-2">
+						{v2
+							? v2.sources.map((s) => <SourceItemV2 key={s.sid} source={s} />)
+							: (data as { chunks: SourceChunk[] }).chunks.map((c, idx) => (
+									<LegacySourceItem key={c.id} chunk={c} index={idx} />
+								))}
+					</ol>
+					{v2 ? <Attributions sources={v2.sources} /> : null}
+				</div>
+			</div>
 		</div>
 	);
 }
@@ -112,7 +119,7 @@ function SourceItemV2({ source: s }: { source: SourceRecord }) {
 	const jurisdiction = JURISDICTION_LABELS[s.jurisdiction] ?? s.jurisdiction;
 	const link = isAllowedSourceUrl(s.url) ? s.url : null;
 	return (
-		<li className="rounded-md border border-border/60 bg-bg p-2 text-xs leading-snug">
+		<li className="rounded-xl border border-border/60 bg-bg p-3 text-xs leading-snug">
 			<div className="flex flex-wrap items-center gap-2">
 				<span className="font-mono text-[10px] text-fg-muted">{s.sid}</span>
 				<span
@@ -191,7 +198,7 @@ function LegacySourceItem({
 }) {
 	const isReq = c.requirement_type === "requirement";
 	return (
-		<li className="rounded-md border border-border/60 bg-bg p-2 text-xs leading-snug">
+		<li className="rounded-xl border border-border/60 bg-bg p-3 text-xs leading-snug">
 			<div className="flex flex-wrap items-center gap-2">
 				<span className="font-mono text-[10px] text-fg-muted">
 					S{index + 1}

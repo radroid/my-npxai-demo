@@ -111,6 +111,20 @@ Legend: `[ ]` todo · `[x]` done · `[~]` in progress · `[!]` blocked (explain 
 - [ ] **CNSC battery #21/#26:** re-key them to the current editions when v2 ships, or keep them legacy-only.
 - [ ] Live-verify the Sources picker, notice buttons, citation chips and the Sources panel in **light and dark** once v2 is on (local: `KH_SOURCE_CORPUS=v2` in `.env.local` plus a dev-server restart, which agents don't do).
 
+### Chat redesign (2026-11-27, Raj: "match Grok / Meta AI on desktop and mobile")
+- [x] Knowledge Hub chat restyle: centred greeting + composer on an empty thread, docked composer after; plain assistant text, right-aligned user bubbles; Regenerate + Copy/Edit actions; shimmer "thinking" line; bigger reading type; dead attachment button removed; Chat/Artifact toggle + source picker inside the composer
+- [x] Mobile: borderless top bar (menu · thread title · new chat), safe-area padding, 16px inputs (no iOS zoom), thread rename/delete visible on touch
+- [x] Visual check in light, dark and NPX themes at desktop and phone width (dev server with the chat API faked in the browser; no live OpenAI/Supabase answers)
+- [x] Fable 5.2 design review fixes: one composer that slides from mid-screen to the bottom, chips collapse with it, touch-visible answer actions, continuous thinking shimmer, animated Sources panel, quieter Chat/Artifact switch
+- [x] Watch the first-send slide at a real frame rate: recorded desktop (1280×800) and phone (430×932) runs on the MacBook (2026-11-28). Desktop: 60 fps rAF samples, composer glides 367→663 px in ~540 ms, monotonic ease-out, chips fade/collapse with it. Phone: same textarea, focused throughout, stays at y=803
+  - [ ] Real phone: confirm the iOS/Android keyboard stays up on first send (emulation can't show the soft keyboard)
+- [x] Check the multi-source corpus (`KH_SOURCE_CORPUS=v2`): picker fits the composer row at 430 px (menu now keeps a 12 px gutter instead of touching the screen edge); v2 cards render at phone width (faked compare answer). Also fixed a lone "." wrapping after a citation chip
+- [ ] End-to-end with live OpenAI + Supabase, anon and signed-in (every chat check so far used a faked chat API in the browser)
+- [x] Restyle the Artifact-mode empty state to match the chat welcome: same centred greeting, chip row and mid-screen composer (y=367 in both modes, so the Chat/Artifact switch no longer moves it)
+- [x] Light theme: composer and chips on white reviewed in screenshots; kept as is (agent call: reads like ChatGPT/Grok light; Raj can overrule)
+- [x] Phone top bar: the menu button keeps the label "Open menu" and reports state with aria-expanded
+- [x] Push the branch and open a draft PR (2026-11-28; Raj approved the move + push)
+
 ### Tuesday Apr 21 — Outreach (paused behind Phase 6 completion)
 - [ ] 9 AM — LinkedIn DM to Kshitij Ahuja
 - [ ] 11 AM — LinkedIn DM to Bharath Nangia
