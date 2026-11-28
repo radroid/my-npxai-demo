@@ -111,6 +111,17 @@ Legend: `[ ]` todo · `[x]` done · `[~]` in progress · `[!]` blocked (explain 
 - [ ] **CNSC battery #21/#26:** re-key them to the current editions when v2 ships, or keep them legacy-only.
 - [ ] Live-verify the Sources picker, notice buttons, citation chips and the Sources panel in **light and dark** once v2 is on (local: `KH_SOURCE_CORPUS=v2` in `.env.local` plus a dev-server restart, which agents don't do).
 
+### Phase 13 — MeMo engine toggle (proposed 2026-11-27, not opened)
+
+> Plan: `docs/phase-13-memo-engine.md`. Its §12 lists the questions below in full.
+
+- [ ] **Open the phase or shelve it:** a scaled-down MeMo engine as an experimental comparison mode next to RAG.
+- [ ] **Pick the GPU host** (new paid vendor): Modal, RunPod Serverless or HF Endpoints, or Workers AI LoRA (no new vendor, weaker model). Create the account and add `KH_MEMO_ENDPOINT` / `KH_MEMO_API_KEY` as Worker secrets when Gate 2 is ready.
+- [ ] **Set the spend cap** for synthesis + training (estimate under $50), and say where the Gate 0 spike may run (the Mac mini ran out of memory on 2026-11-27 and has no OpenAI key).
+- [ ] **Rights:** confirm that training a private model on full CNSC text fits your R1 reading (Phase 12 above).
+- [ ] **Corpus:** train on current CNSC editions (recommended) even while prod RAG serves the legacy corpus?
+- [ ] **Ship bar:** accept or change "negative rejection ≥ 95%, zero citation leaks, warm p95 ≤ 30 s, correctness reported, not gated".
+
 ### Tuesday Apr 21 — Outreach (paused behind Phase 6 completion)
 - [ ] 9 AM — LinkedIn DM to Kshitij Ahuja
 - [ ] 11 AM — LinkedIn DM to Bharath Nangia
@@ -473,6 +484,30 @@ Legend: `[ ]` todo · `[x]` done · `[~]` in progress · `[!]` blocked (explain 
 - [!] Publish the 25 docs locally and run audit, parity, recall, calibrate, the CNSC battery (`eval:sources --suite cnsc --corpus v2 --repeat 3`) and `probe:bp`; compare with `docs/phase-12-sources.md` §4.
   - Blocked: this Mac mini has no OpenAI key or local Supabase data, and Raj couldn't provide the key on 2026-11-27. Commands are in `docs/best-practices-corpus.md`.
 - [ ] Re-run the legacy chunker pin in `test:sources` on a machine that has `scraped_regdocs/` (it isn't on the Mac mini; nothing in this change touches the legacy chunker).
+
+### Phase 13 — MeMo engine toggle (proposed 2026-11-27, not opened)
+
+> Plan, contracts and invariants I13.1–I13.9: `docs/phase-13-memo-engine.md`. Don't start until 👤 opens the phase. Gate 3 can run in parallel with Gates 1–2 against a fake Memory endpoint.
+
+**Gate 0 · Local spike**
+- [ ] `scripts/memo/synth.ts` for 2 REGDOCs (the paper's 5 steps, through the register rights gate). Train a small model on the machine 👤 names (not the Mac mini as it is today), serve it OpenAI-compatibly, and run `scripts/memo/smoke.ts` on those documents' golden questions. Record closed-book accuracy, protocol accuracy, call counts and latency, then send Raj a go/no-go note.
+
+**Gate 1 · Training data**
+- [ ] Full CNSC synthesis from current, rights-cleared, full-text register entries only (I13.6). Add the dataset card (counts per step and document, tokens, spend), dedupe, and `scripts/memo/leakage.ts` against every `evals/*.jsonl` question (exact match + cosine ≥ 0.92; I13.7). Gitignore `data/memo/`.
+
+**Gate 2 · Train + host**
+- [ ] Qwen2.5-1.5B-Instruct full SFT, 2 epochs, using the MeMo repo's scripts at a pinned commit. Config and runbook go in `scripts/memo/train/`. Weights stay private.
+- [ ] A vLLM OpenAI-compatible server on the chosen scale-to-zero host with bearer auth and a maximum worker count. Measure warm/cold p50/p95 latency and closed-book golden accuracy.
+
+**Gate 3 · Engine server**
+- [ ] `lib/knowledge-hub/memo/` (config, client, a pure `protocol.ts` with injected fakes, sanitizer, handler) and `app/api/knowledge-hub/memo/route.ts`. Add its own `LIMITS` entry, tighter than chat, plus the deadline, abstain path, notices (I13.3), the engine-versioned cache key, logs, and `.env.example` entries for every `KH_MEMO_*` var. Tests: budgets, sanitizer, notices, deadline, and RAG byte-identity.
+- [ ] Add `--engine rag|memo` to `scripts/rag-eval`. Run golden, OOC, paraphrase and the CNSC battery on both engines, and commit `evals/memo-vs-rag-report.md`.
+
+**Gate 4 · Engine bar UI**
+- [ ] `EngineBar` (a fieldset of native radio cards replacing the hint strip in `KnowledgeHubShell`), the engine store (`skipHydration`), endpoint choice at send time, the per-message engine badge, the `MemoTrace` panel, the "found after answering" sources panel, warming/notice states, the disabled card in Artifact mode, and the CNSC-only scope note. Extend `test:frontend`. Screenshots in light and dark at 390 px and desktop go on the PR.
+
+**Gate 5 · Rollout**
+- [ ] With Raj's yes for each deploy: flag on in a deployed preview, smoke (MeMo answer, endpoint-down notice, RAG unchanged), then prod.
 
 ---
 
