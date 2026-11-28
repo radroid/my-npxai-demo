@@ -112,7 +112,9 @@ export function AppShell({
 				<header className="grid shrink-0 grid-cols-[2.75rem_1fr_2.75rem] items-center px-1.5 pt-[env(safe-area-inset-top)] md:hidden">
 					<button
 						type="button"
-						aria-label={mobileOpen ? "Close menu" : "Open menu"}
+						aria-label="Open menu"
+						aria-haspopup="dialog"
+						aria-expanded={mobileOpen}
 						onClick={() => setMobileOpen(true)}
 						className={`${ICON_BTN} h-11 w-11 rounded-full`}
 					>

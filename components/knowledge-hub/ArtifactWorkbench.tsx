@@ -20,6 +20,7 @@ import {
 	type SourceChunk,
 	SourcesPanel,
 } from "@/components/knowledge-hub/SourcesPanel";
+import { BrandMark } from "@/components/site/BrandMark";
 import {
 	type ArtifactError,
 	type ArtifactResult,
@@ -31,11 +32,26 @@ import { useSourceScope } from "@/lib/sources/scope-store";
 
 // Starter TOPICS tuned for explainer strength (deeper than the chat starters
 // in components/assistant-ui/thread.tsx — an artifact spans more sections).
-const STARTER_TOPICS: string[] = [
-	"Explain the graded approach and how it applies across REGDOCs",
-	"Defence in depth in reactor design (REGDOC-2.5.2) — levels and barriers",
-	"Requirements vs guidance for radiation protection programs (REGDOC-2.7.1)",
-	"How waste acceptance criteria work under REGDOC-2.11.1",
+// `title` is the short chip label; `prompt` is what gets sent.
+const STARTER_TOPICS: Array<{ title: string; prompt: string }> = [
+	{
+		title: "The graded approach",
+		prompt: "Explain the graded approach and how it applies across REGDOCs",
+	},
+	{
+		title: "Defence in depth (REGDOC-2.5.2)",
+		prompt:
+			"Defence in depth in reactor design (REGDOC-2.5.2) — levels and barriers",
+	},
+	{
+		title: "Radiation protection (REGDOC-2.7.1)",
+		prompt:
+			"Requirements vs guidance for radiation protection programs (REGDOC-2.7.1)",
+	},
+	{
+		title: "Waste acceptance (REGDOC-2.11.1)",
+		prompt: "How waste acceptance criteria work under REGDOC-2.11.1",
+	},
 ];
 
 // Largest tier query cap (lib/validators.ts QUERY_CHAR_CAP.npx_circle) as a
@@ -71,6 +87,10 @@ export function ArtifactWorkbench({ modeToggle }: ArtifactWorkbenchProps) {
 	const rootRef = useRef<HTMLDivElement | null>(null);
 
 	const running = status === "retrieving" || status === "drafting";
+	// Nothing on screen yet: show the welcome, the chips and (desktop) the
+	// spacer that holds the composer mid-screen, exactly like an empty chat
+	// thread, so switching Chat <-> Artifact never moves the composer.
+	const idle = !running && !artifact && !(status === "error" && error);
 
 	// Escape aborts the in-flight run. The textarea is disabled while running
 	// (its own keydown can't fire), so listen at window level — but only while
@@ -116,10 +136,13 @@ export function ArtifactWorkbench({ modeToggle }: ArtifactWorkbenchProps) {
 		URL.revokeObjectURL(url);
 	};
 
+	// Same layout as the chat Thread (components/assistant-ui/thread.tsx):
+	// one scroll column with the composer in a sticky footer, the chips
+	// collapsing and the spacer shrinking on the first send.
 	return (
 		<div ref={rootRef} className="flex h-full flex-col">
-			<div className="min-h-0 flex-1 overflow-y-auto px-4 pt-4">
-				<div className="mx-auto flex h-full w-full max-w-[48rem] flex-col">
+			<div className="relative flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-3 pt-4 sm:px-4 md:pt-8">
+				<div className="mx-auto flex w-full max-w-[48rem] grow flex-col">
 					{status === "error" && error ? (
 						<ErrorState
 							error={error}
@@ -132,102 +155,149 @@ export function ArtifactWorkbench({ modeToggle }: ArtifactWorkbenchProps) {
 					) : artifact ? (
 						<ArtifactViewer artifact={artifact} onDownload={handleDownload} />
 					) : (
-						<EmptyState onStarter={handleStarter} disabled={running} />
+						<EmptyState />
 					)}
 				</div>
-			</div>
 
-			<div className="mx-auto flex w-full max-w-[48rem] flex-col gap-2 px-3 pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] sm:px-4">
-				<form
-					onSubmit={(e) => {
-						e.preventDefault();
-						submit(input);
-					}}
-					className="flex w-full flex-col gap-1 rounded-[28px] border border-border bg-surface p-2 shadow-sm transition-[border-color,box-shadow] focus-within:border-border-strong focus-within:shadow-md"
-				>
-					<textarea
-						value={input}
-						onChange={(e) => setInput(e.target.value)}
-						onKeyDown={(e) => {
-							if (e.key === "Enter" && !e.shiftKey) {
-								e.preventDefault();
-								submit(input);
-							}
-						}}
-						placeholder="Describe the regulatory topic to explain..."
-						aria-label="Artifact topic input"
-						rows={1}
-						maxLength={INPUT_MAX_LENGTH}
-						disabled={running}
-						className="max-h-48 min-h-11 w-full resize-none bg-transparent px-3 pt-2 pb-1 text-base text-fg leading-6 outline-none placeholder:text-fg-muted disabled:opacity-60 md:text-[15px]"
-					/>
-					<div className="flex items-end justify-between gap-2">
-						<div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 pl-1">
-							{modeToggle}
+				<div className="sticky bottom-0 mx-auto mt-auto flex w-full max-w-[48rem] flex-col bg-bg pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+					{!idle ? (
+						<div
+							aria-hidden="true"
+							className="pointer-events-none absolute inset-x-0 -top-6 h-6 bg-linear-to-t from-bg to-transparent"
+						/>
+					) : null}
+					<div
+						inert={!idle}
+						className={`order-1 grid transition-[grid-template-rows,opacity] duration-500 ease-out motion-reduce:transition-none md:order-2 ${
+							idle ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+						}`}
+					>
+						<div className="-mx-3 min-h-0 overflow-hidden sm:-mx-4 md:mx-0">
+							<StarterChips onStarter={handleStarter} disabled={running} />
 						</div>
-						{running ? (
-							<button
-								type="button"
-								onClick={stop}
-								aria-label="Stop generating"
-								className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-fg text-bg transition-colors hover:bg-fg/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-							>
-								<SquareIcon
-									aria-hidden="true"
-									className="size-3 fill-current"
-								/>
-							</button>
-						) : (
-							<button
-								type="submit"
-								disabled={!input.trim()}
-								aria-label="Generate artifact"
-								className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-fg text-bg transition-colors hover:bg-fg/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:bg-fg/15 disabled:text-fg-muted"
-							>
-								<ArrowUpIcon aria-hidden="true" className="size-4" />
-							</button>
-						)}
 					</div>
-				</form>
-				<p className="px-2 text-center text-[11px] text-fg-muted">
-					{running
-						? "Generating. Press Esc or Stop to cancel."
-						: "One question, one downloadable HTML explainer."}
-				</p>
+					<form
+						onSubmit={(e) => {
+							e.preventDefault();
+							submit(input);
+						}}
+						className="fade-in slide-in-from-bottom-3 order-2 flex w-full animate-in flex-col gap-1 rounded-[28px] border border-border bg-surface fill-mode-both p-2 shadow-sm transition-[border-color,box-shadow] delay-200 duration-500 focus-within:border-border-strong focus-within:shadow-md md:order-1"
+					>
+						<textarea
+							value={input}
+							onChange={(e) => setInput(e.target.value)}
+							onKeyDown={(e) => {
+								if (e.key === "Enter" && !e.shiftKey) {
+									e.preventDefault();
+									submit(input);
+								}
+							}}
+							placeholder="Describe the regulatory topic to explain…"
+							aria-label="Artifact topic input"
+							rows={1}
+							maxLength={INPUT_MAX_LENGTH}
+							disabled={running}
+							className="max-h-48 min-h-11 w-full resize-none bg-transparent px-3 pt-2 pb-1 text-base text-fg leading-6 outline-none placeholder:text-fg-muted disabled:opacity-60 md:text-[15px]"
+						/>
+						<div className="flex items-end justify-between gap-2">
+							<div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 pl-1">
+								{modeToggle}
+							</div>
+							{running ? (
+								<button
+									type="button"
+									onClick={stop}
+									aria-label="Stop generating"
+									className="zoom-in-75 fade-in inline-flex size-9 shrink-0 animate-in items-center justify-center rounded-full bg-fg text-bg transition-[background-color,scale] duration-150 hover:bg-fg/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand active:scale-90"
+								>
+									<SquareIcon
+										aria-hidden="true"
+										className="size-3 fill-current"
+									/>
+								</button>
+							) : (
+								<button
+									type="submit"
+									disabled={!input.trim()}
+									aria-label="Generate artifact"
+									className="zoom-in-75 fade-in inline-flex size-9 shrink-0 animate-in items-center justify-center rounded-full bg-fg text-bg transition-[background-color,color,scale] duration-150 hover:bg-fg/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand active:scale-90 disabled:cursor-not-allowed disabled:bg-fg/15 disabled:text-fg-muted"
+								>
+									<ArrowUpIcon aria-hidden="true" className="size-[18px]" />
+								</button>
+							)}
+						</div>
+					</form>
+					<p className="order-3 mt-2 px-2 text-center text-[11px] text-fg-muted">
+						{running
+							? "Generating. Press Esc or Stop to cancel."
+							: "One question, one downloadable HTML explainer."}
+					</p>
+					<div
+						aria-hidden="true"
+						className={`order-4 hidden shrink-0 transition-[height] duration-500 ease-out motion-reduce:transition-none md:block ${
+							idle ? "h-[24vh]" : "h-0"
+						}`}
+					/>
+				</div>
 			</div>
 		</div>
 	);
 }
 
-const EmptyState: FC<{
-	onStarter: (topic: string) => void;
-	disabled: boolean;
-}> = ({ onStarter, disabled }) => (
-	<div className="flex grow flex-col justify-center pb-4">
-		<h1 className="font-semibold text-2xl">Artifact mode</h1>
-		<p className="mt-1 text-muted-foreground text-sm">
-			Turn one regulatory question into a self-contained HTML explainer —
-			diagrams, requirement-vs-guidance callouts, and CNSC citations — that you
-			can download and share.
+// Mirrors the chat welcome (ThreadWelcome in thread.tsx): centred on
+// phones, sitting just above the mid-screen composer on desktop.
+const EmptyState: FC = () => (
+	<div className="mx-auto flex w-full grow flex-col items-center justify-center px-2 pb-6 text-center md:justify-end md:pb-8">
+		<BrandMark className="fade-in zoom-in-90 mb-4 size-10 animate-in fill-mode-both duration-500" />
+		<h1 className="fade-in slide-in-from-bottom-2 animate-in fill-mode-both text-balance font-semibold text-2xl tracking-tight delay-75 duration-500 sm:text-3xl">
+			What should we explain?
+		</h1>
+		<p className="fade-in slide-in-from-bottom-2 mt-2 max-w-md animate-in fill-mode-both text-balance text-fg-muted text-sm delay-150 duration-500 sm:text-base">
+			One question becomes a self-contained HTML explainer, with diagrams,
+			requirement vs guidance callouts and citations, that you can download and
+			share.
 		</p>
-		<StarterTopics onStarter={onStarter} disabled={disabled} />
 	</div>
 );
 
+// Same chip row as the chat starters: one sideways-scrolling row on phones,
+// wrapped and centred on desktop.
+const StarterChips: FC<{
+	onStarter: (topic: string) => void;
+	disabled: boolean;
+}> = ({ onStarter, disabled }) => (
+	<div className="flex gap-2 overflow-x-auto px-3 pt-1 pb-3 [scrollbar-width:none] sm:px-4 md:mt-4 md:flex-wrap md:justify-center md:overflow-visible md:px-1 md:pt-0 md:pb-1 [&::-webkit-scrollbar]:hidden">
+		{STARTER_TOPICS.map((t, i) => (
+			<button
+				key={t.prompt}
+				type="button"
+				title={t.prompt}
+				disabled={disabled}
+				onClick={() => onStarter(t.prompt)}
+				style={{ animationDelay: `${300 + i * 60}ms` }}
+				className="fade-in slide-in-from-bottom-2 shrink-0 animate-in fill-mode-both whitespace-nowrap rounded-full border border-border bg-surface px-3.5 py-2 text-fg-muted text-sm transition-[color,background-color,border-color,transform] duration-200 hover:-translate-y-px hover:border-border-strong hover:bg-surface-2 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transform-none"
+			>
+				{t.title}
+			</button>
+		))}
+	</div>
+);
+
+// Full-sentence topic list, used after an out-of-scope error.
 const StarterTopics: FC<{
 	onStarter: (topic: string) => void;
 	disabled: boolean;
 }> = ({ onStarter, disabled }) => (
 	<div className="mt-4 grid w-full gap-2 md:grid-cols-2">
-		{STARTER_TOPICS.map((topic) => (
+		{STARTER_TOPICS.map((t) => (
 			<button
-				key={topic}
+				key={t.prompt}
 				type="button"
 				disabled={disabled}
-				onClick={() => onStarter(topic)}
-				className="h-auto w-full rounded-xl border bg-background px-4 py-3 text-left text-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-60"
+				onClick={() => onStarter(t.prompt)}
+				className="h-auto w-full rounded-xl border border-border bg-surface px-4 py-3 text-left text-fg text-sm transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-60"
 			>
-				{topic}
+				{t.prompt}
 			</button>
 		))}
 	</div>
