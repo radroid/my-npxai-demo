@@ -131,7 +131,11 @@ function ThreadRow({ onNavigate }: { onNavigate?: () => void }) {
 					</ThreadListItemPrimitive.Trigger>
 				)}
 				{!editing ? (
-					<div className="mr-1 flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
+					<div
+						// Out of the layout until hover / focus so the title gets the
+						// full row width; always shown on touch screens (no hover).
+						className="mr-1 hidden shrink-0 items-center gap-0.5 group-focus-within:flex group-hover:flex [@media(hover:none)]:flex"
+					>
 						<button
 							type="button"
 							aria-label="Rename thread"

@@ -49,7 +49,7 @@ export function SourcesPanel({ data }: SourcesPanelProps) {
 				onClick={() => setOpen((v) => !v)}
 				aria-expanded={open}
 				aria-controls={bodyId}
-				className="flex w-full items-center justify-between gap-2 rounded-md border border-border bg-surface px-3 py-2 text-left text-xs text-fg-muted transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+				className="inline-flex max-w-full items-center gap-2 rounded-2xl border border-border bg-surface px-3.5 py-1.5 text-left text-fg-muted text-xs transition-colors hover:bg-surface-2 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
 			>
 				<span className="font-medium">
 					Sources · {count} snippet{count === 1 ? "" : "s"}
@@ -64,7 +64,7 @@ export function SourcesPanel({ data }: SourcesPanelProps) {
 			{open && (
 				<ol
 					id={bodyId}
-					className="mt-2 space-y-2 rounded-md border border-border bg-surface p-2"
+					className="fade-in slide-in-from-top-1 mt-2 animate-in space-y-2 rounded-2xl border border-border bg-surface p-2 duration-200"
 				>
 					{v2
 						? v2.sources.map((s) => <SourceItemV2 key={s.sid} source={s} />)
@@ -112,7 +112,7 @@ function SourceItemV2({ source: s }: { source: SourceRecord }) {
 	const jurisdiction = JURISDICTION_LABELS[s.jurisdiction] ?? s.jurisdiction;
 	const link = isAllowedSourceUrl(s.url) ? s.url : null;
 	return (
-		<li className="rounded-md border border-border/60 bg-bg p-2 text-xs leading-snug">
+		<li className="rounded-xl border border-border/60 bg-bg p-3 text-xs leading-snug">
 			<div className="flex flex-wrap items-center gap-2">
 				<span className="font-mono text-[10px] text-fg-muted">{s.sid}</span>
 				<span
@@ -191,7 +191,7 @@ function LegacySourceItem({
 }) {
 	const isReq = c.requirement_type === "requirement";
 	return (
-		<li className="rounded-md border border-border/60 bg-bg p-2 text-xs leading-snug">
+		<li className="rounded-xl border border-border/60 bg-bg p-3 text-xs leading-snug">
 			<div className="flex flex-wrap items-center gap-2">
 				<span className="font-mono text-[10px] text-fg-muted">
 					S{index + 1}

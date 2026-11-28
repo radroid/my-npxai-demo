@@ -69,7 +69,7 @@ export function KnowledgeHubShell({
 			    caption strip — the welcome screen carries the explanation. */}
 			<section
 				aria-label={mode === "chat" ? "Chat" : "Artifact"}
-				className="flex h-full w-full flex-col overflow-hidden bg-bg"
+				className="flex h-full w-full flex-col overflow-hidden bg-bg md:rounded-xl npx:md:border npx:md:border-border"
 			>
 				<div
 					className={

@@ -196,23 +196,27 @@ function startersFor(options: ScopeOptions | null) {
 	];
 }
 
+// Desktop: greeting, composer and chips stacked in the middle of the screen
+// (Grok / Meta AI web). Phones: greeting centred, chips in a sideways-
+// scrolling row, composer pinned to the bottom where the thumb and the
+// keyboard are (their mobile apps) — CSS `order` swaps the last two.
 const ThreadWelcome: FC<{
 	sourceOptions: ScopeOptions | null;
 	composer: ReactNode;
 }> = ({ sourceOptions, composer }) => (
-	<div className="aui-thread-welcome-root mx-auto flex w-full max-w-(--thread-max-width) grow flex-col justify-center pb-[max(env(safe-area-inset-bottom),1rem)]">
-		<div className="flex flex-col items-center px-2 pb-6 text-center md:pb-8">
-			<BrandMark className="fade-in zoom-in-95 mb-4 size-10 animate-in duration-300" />
-			<h1 className="fade-in slide-in-from-bottom-1 animate-in fill-mode-both text-balance font-semibold text-2xl tracking-tight duration-300 sm:text-3xl">
+	<div className="aui-thread-welcome-root mx-auto flex w-full max-w-(--thread-max-width) grow flex-col pb-[max(env(safe-area-inset-bottom),0.75rem)] md:justify-center md:pb-16">
+		<div className="flex grow flex-col items-center justify-center px-2 pb-6 text-center md:grow-0 md:pb-8">
+			<BrandMark className="fade-in zoom-in-90 mb-4 size-10 animate-in fill-mode-both duration-500" />
+			<h1 className="fade-in slide-in-from-bottom-2 animate-in fill-mode-both text-balance font-semibold text-2xl tracking-tight delay-75 duration-500 sm:text-3xl">
 				What do you want to know?
 			</h1>
-			<p className="fade-in slide-in-from-bottom-1 mt-2 max-w-md animate-in fill-mode-both text-balance text-fg-muted text-sm delay-75 duration-300 sm:text-base">
+			<p className="fade-in slide-in-from-bottom-2 mt-2 max-w-md animate-in fill-mode-both text-balance text-fg-muted text-sm delay-150 duration-500 sm:text-base">
 				{sourceOptions
 					? `Ask a regulatory question. Answers cite the exact document, edition and section from ${sourceOptions.collections.map((c) => c.label).join(", ")}.`
 					: "Ask a regulatory question. Answers cite the CNSC REGDOC and section."}
 			</p>
 		</div>
-		<div className="fade-in slide-in-from-bottom-2 animate-in fill-mode-both delay-100 duration-300">
+		<div className="fade-in slide-in-from-bottom-3 order-3 animate-in fill-mode-both delay-200 duration-500 md:order-none">
 			{composer}
 		</div>
 		<StarterQuestions starters={startersFor(sourceOptions)} />
@@ -227,14 +231,14 @@ const StarterQuestions: FC<{
 	// replacing our old launchedRef + setLaunched state. It also calls
 	// `thread.append()` directly instead of stuffing the composer and calling
 	// send, so the text never flashes in the input box.
-	<div className="aui-thread-welcome-suggestions mt-4 flex flex-wrap justify-center gap-2">
+	<div className="aui-thread-welcome-suggestions order-2 -mx-3 flex gap-2 overflow-x-auto px-3 pb-3 [scrollbar-width:none] sm:-mx-4 sm:px-4 md:order-none md:mx-0 md:mt-4 md:flex-wrap md:justify-center md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
 		{starters.map((s, i) => (
 			<ThreadPrimitive.Suggestion key={s.prompt} prompt={s.prompt} send asChild>
 				<button
 					type="button"
 					title={s.prompt}
-					style={{ animationDelay: `${150 + i * 40}ms` }}
-					className="fade-in slide-in-from-bottom-1 animate-in fill-mode-both rounded-full border border-border bg-surface px-3.5 py-2 text-fg-muted text-sm transition-colors duration-200 hover:border-border-strong hover:bg-surface-2 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-60"
+					style={{ animationDelay: `${300 + i * 60}ms` }}
+					className="fade-in slide-in-from-bottom-2 shrink-0 animate-in fill-mode-both whitespace-nowrap rounded-full border border-border bg-surface px-3.5 py-2 text-fg-muted text-sm transition-[color,background-color,border-color,transform] duration-200 hover:-translate-y-px hover:border-border-strong hover:bg-surface-2 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transform-none"
 				>
 					{s.title}
 				</button>
@@ -379,7 +383,7 @@ const ThinkingPill: FC = () => {
 			/>
 			<span
 				key={idx}
-				className="fade-in animate-in bg-[linear-gradient(90deg,var(--text-muted)_0%,var(--text-muted)_35%,var(--text)_50%,var(--text-muted)_65%,var(--text-muted)_100%)] bg-size-[250%_100%] bg-clip-text text-transparent [--shimmer-duration:1800ms] duration-300 motion-safe:animate-shimmer"
+				className="bg-[linear-gradient(90deg,var(--text-muted)_0%,var(--text-muted)_35%,var(--text)_50%,var(--text-muted)_65%,var(--text-muted)_100%)] bg-size-[250%_100%] bg-clip-text text-transparent [--shimmer-duration:1800ms] motion-safe:animate-shimmer"
 			>
 				{THINKING_VERBS[idx]}…
 			</span>
@@ -387,28 +391,10 @@ const ThinkingPill: FC = () => {
 	);
 };
 
-// Blinking caret appended to the tail of the currently streaming assistant
-// message. Gated on thread.isRunning so a completed message can never keep
-// the caret around — message.status alone occasionally lagged behind the
-// final stream event and left a stray blinker after text was fully rendered.
-const StreamingCaret: FC = () => {
-	const threadRunning = useAuiState((s) => s.thread.isRunning);
-	const status = useAuiState((s) => s.message.status);
-	const parts = useAuiState((s) => s.message.parts);
-	const hasText = useMemo(() => {
-		const ps = parts as unknown as Array<{ type?: string; text?: string }>;
-		return Boolean(
-			ps?.some((p) => p?.type === "text" && p.text && p.text.length > 0),
-		);
-	}, [parts]);
-	if (!threadRunning || status?.type !== "running" || !hasText) return null;
-	return (
-		<span
-			aria-hidden="true"
-			className="generator-caret inline-block h-[1em] w-[2px] translate-y-[2px] bg-brand align-baseline"
-		/>
-	);
-};
+// The streaming cursor is assistant-ui's inline tail dot
+// (@assistant-ui/react-markdown/styles/dot.css, imported by markdown-text),
+// which sits at the end of the last line as tokens arrive. app/globals.css
+// hides it on an empty message, where the thinking line above shows instead.
 
 const AssistantMessage: FC = () => {
 	// Subscribe to the stable `parts` reference only; deriving citationSources
@@ -440,7 +426,7 @@ const AssistantMessage: FC = () => {
 	return (
 		<CitationSourcesProvider value={citationSources}>
 			<MessagePrimitive.Root
-				className="aui-assistant-message-root fade-in relative mx-auto w-full max-w-(--thread-max-width) animate-in py-4 duration-200"
+				className="aui-assistant-message-root fade-in relative mx-auto w-full max-w-(--thread-max-width) animate-in pt-1 pb-4 duration-200"
 				data-role="assistant"
 			>
 				<div className="aui-assistant-message-content wrap-break-word px-1 text-[15px] text-fg leading-7 sm:px-2">
@@ -457,7 +443,6 @@ const AssistantMessage: FC = () => {
 							return null;
 						}}
 					</MessagePrimitive.Parts>
-					<StreamingCaret />
 					{notice ? <ScopeNoticeActions notice={notice} /> : null}
 					{sourcesData ? (
 						<SourcesPanel data={sourcesData as SourcesPanelProps["data"]} />
@@ -570,7 +555,7 @@ const AssistantActionBar: FC = () => (
 
 const UserMessage: FC = () => (
 	<MessagePrimitive.Root
-		className="aui-user-message-root fade-in slide-in-from-bottom-1 group mx-auto flex w-full max-w-(--thread-max-width) animate-in flex-col items-end gap-1 px-1 py-3 duration-200 sm:px-2"
+		className="aui-user-message-root fade-in slide-in-from-bottom-1 group mx-auto flex w-full max-w-(--thread-max-width) animate-in flex-col items-end gap-1 px-1 pt-3 pb-0 duration-200 sm:px-2"
 		data-role="user"
 	>
 		<UserMessageAttachments />

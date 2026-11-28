@@ -98,6 +98,22 @@
 	animation: var(--animate-caret);
 	margin-left: 2px;
 }
+/* Chat streaming dot (assistant-ui dot.css). Hidden while the message is
+   still empty: the shimmering "thinking" line covers that phase, and two
+   indicators stacked looked broken. Reduced motion: a steady dot. */
+.aui-md[data-status="running"]:empty::after {
+	content: none;
+}
+.aui-md[data-status="running"] *::after {
+	color: var(--text-muted);
+	font-size: 0.8em;
+}
+@media (prefers-reduced-motion: reduce) {
+	.aui-md[data-status="running"] *::after {
+		animation: none;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.generator-caret {
 		animation: none;
