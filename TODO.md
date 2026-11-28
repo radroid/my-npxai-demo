@@ -116,6 +116,14 @@ Legend: `[ ]` todo · `[x]` done · `[~]` in progress · `[!]` blocked (explain 
 - [x] Mobile: borderless top bar (menu · thread title · new chat), safe-area padding, 16px inputs (no iOS zoom), thread rename/delete visible on touch
 - [x] Visual check in light, dark and NPX themes at desktop and phone width (dev server with the chat API faked in the browser; no live OpenAI/Supabase answers)
 - [x] Fable 5.2 design review fixes: one composer that slides from mid-screen to the bottom, chips collapse with it, touch-visible answer actions, continuous thinking shimmer, animated Sources panel, quieter Chat/Artifact switch
+- [ ] Watch the first-send slide at a real frame rate in a normal browser, and on a real phone confirm the keyboard stays up (the headless check could only measure positions)
+- [ ] Check the multi-source corpus (`KH_SOURCE_CORPUS=v2`): the Sources picker inside the composer at phone width, and v2 source cards in the Sources panel
+- [ ] End-to-end with live OpenAI + Supabase, anon and signed-in (every chat check so far used a faked chat API in the browser)
+- [ ] Restyle the Artifact-mode empty state to match the chat welcome (it still has the old left-aligned heading and card list)
+- [ ] Light theme: the composer and chips are separated from the white page only by a border and a small shadow; decide whether that reads as washed out
+- [ ] Phone top bar: the menu button's label flips to "Close menu" while the menu is open but it can only open (pre-existing)
+- [!] Push the branch and open a PR
+  - Blocked on Raj approving the push
 
 ### Tuesday Apr 21 — Outreach (paused behind Phase 6 completion)
 - [ ] 9 AM — LinkedIn DM to Kshitij Ahuja

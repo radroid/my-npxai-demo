@@ -194,6 +194,7 @@ Japan's mostly Japanese binding ordinances and Russian full texts remain outside
 - **2026-10-01** — **v2 chat model stays gpt-4o-mini.** A blind A/B review of all 46 sources-suite answers found gpt-4.1-mini no better: 6 of 28 substantive answers flagged, against 4 of 27 for gpt-4o-mini. `KH_V2_CHAT_MODEL` (server-only, part of the cache key, allowlisted to models priced at or below gpt-4.1-mini because the spend guard's caps assume that range) allows a switch without a deploy.
 
 ---
+- **2026-11-27** — **Chat redesign (Grok / Meta AI style), branch `t3/redesign-chat-interface`:** one composer always in the thread footer (a desktop spacer holds it mid-screen on an empty chat and collapses on first send) instead of two composers; the Chat/Artifact toggle + source picker live inside the composer; the attachment button was removed because the runtime has no attachment adapter; streaming cursor = assistant-ui `dot.css` (the separate caret was dropped).
 
 ## Scope guardrails (what we're NOT doing)
 
