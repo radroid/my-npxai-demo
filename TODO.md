@@ -116,14 +116,14 @@ Legend: `[ ]` todo · `[x]` done · `[~]` in progress · `[!]` blocked (explain 
 - [x] Mobile: borderless top bar (menu · thread title · new chat), safe-area padding, 16px inputs (no iOS zoom), thread rename/delete visible on touch
 - [x] Visual check in light, dark and NPX themes at desktop and phone width (dev server with the chat API faked in the browser; no live OpenAI/Supabase answers)
 - [x] Fable 5.2 design review fixes: one composer that slides from mid-screen to the bottom, chips collapse with it, touch-visible answer actions, continuous thinking shimmer, animated Sources panel, quieter Chat/Artifact switch
-- [ ] Watch the first-send slide at a real frame rate in a normal browser, and on a real phone confirm the keyboard stays up (the headless check could only measure positions)
-- [ ] Check the multi-source corpus (`KH_SOURCE_CORPUS=v2`): the Sources picker inside the composer at phone width, and v2 source cards in the Sources panel
+- [x] Watch the first-send slide at a real frame rate: recorded desktop (1280×800) and phone (430×932) runs on the MacBook (2026-11-28). Desktop: 60 fps rAF samples, composer glides 367→663 px in ~540 ms, monotonic ease-out, chips fade/collapse with it. Phone: same textarea, focused throughout, stays at y=803
+  - [ ] Real phone: confirm the iOS/Android keyboard stays up on first send (emulation can't show the soft keyboard)
+- [x] Check the multi-source corpus (`KH_SOURCE_CORPUS=v2`): picker fits the composer row at 430 px (menu now keeps a 12 px gutter instead of touching the screen edge); v2 cards render at phone width (faked compare answer). Also fixed a lone "." wrapping after a citation chip
 - [ ] End-to-end with live OpenAI + Supabase, anon and signed-in (every chat check so far used a faked chat API in the browser)
-- [ ] Restyle the Artifact-mode empty state to match the chat welcome (it still has the old left-aligned heading and card list)
-- [ ] Light theme: the composer and chips are separated from the white page only by a border and a small shadow; decide whether that reads as washed out
-- [ ] Phone top bar: the menu button's label flips to "Close menu" while the menu is open but it can only open (pre-existing)
-- [!] Push the branch and open a PR
-  - Blocked on Raj approving the push
+- [x] Restyle the Artifact-mode empty state to match the chat welcome: same centred greeting, chip row and mid-screen composer (y=367 in both modes, so the Chat/Artifact switch no longer moves it)
+- [x] Light theme: composer and chips on white reviewed in screenshots; kept as is (agent call: reads like ChatGPT/Grok light; Raj can overrule)
+- [x] Phone top bar: the menu button keeps the label "Open menu" and reports state with aria-expanded
+- [x] Push the branch and open a draft PR (2026-11-28; Raj approved the move + push)
 
 ### Tuesday Apr 21 — Outreach (paused behind Phase 6 completion)
 - [ ] 9 AM — LinkedIn DM to Kshitij Ahuja
