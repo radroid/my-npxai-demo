@@ -52,12 +52,14 @@ import { useSourceScope } from "@/lib/sources/scope-store";
 // switches the welcome copy and starters to the source-neutral versions.
 //
 // Layout (2026-11-27 redesign, Grok / Meta AI style): an empty thread shows
-// a centred greeting with the composer in the middle of the screen and
-// suggestion chips under it; once the first message is sent the composer
-// docks to the bottom of the viewport. Assistant replies are plain text
-// (no bubble), user turns are right-aligned bubbles. `composerHeader`
-// (Chat/Artifact toggle + source picker) renders inside the composer's
-// tool row, so it sits in the same place in both states.
+// a greeting with the composer in the middle of the screen (desktop) or at
+// the bottom (phones), with suggestion chips. There is ONE composer, always
+// in the footer: on desktop a spacer under it holds it mid-screen while the
+// thread is empty and shrinks on the first send, so the composer slides down
+// instead of jumping — and a phone keeps its keyboard because the focused
+// input never remounts. Assistant replies are plain text (no bubble), user
+// turns are right-aligned bubbles. `composerHeader` (Chat/Artifact toggle +
+// source picker) renders inside the composer's tool row.
 export const Thread: FC<{
 	composerHeader?: ReactNode;
 	sourceOptions?: ScopeOptions | null;
@@ -76,10 +78,7 @@ export const Thread: FC<{
 			className="aui-thread-viewport relative flex flex-1 flex-col overflow-x-hidden overflow-y-scroll scroll-smooth px-3 pt-4 sm:px-4 md:pt-8"
 		>
 			<AuiIf condition={(s) => s.thread.isEmpty}>
-				<ThreadWelcome
-					sourceOptions={sourceOptions}
-					composer={<Composer tools={composerHeader} />}
-				/>
+				<ThreadWelcome sourceOptions={sourceOptions} />
 			</AuiIf>
 
 			<ThreadPrimitive.Messages>
@@ -93,16 +92,36 @@ export const Thread: FC<{
 						aria-hidden="true"
 						className="pointer-events-none absolute inset-x-0 -top-6 h-6 bg-linear-to-t from-bg to-transparent"
 					/>
-					<ThreadScrollToBottom />
-					<Composer tools={composerHeader} />
-					<p className="mt-2 px-2 text-center text-[11px] text-fg-muted">
-						Answers can be wrong. Check the cited source before relying on it.
-					</p>
 				</AuiIf>
+				<ThreadScrollToBottom />
+				<AuiIf condition={(s) => s.thread.isEmpty}>
+					<StarterQuestions starters={startersFor(sourceOptions)} />
+				</AuiIf>
+				<div className="fade-in slide-in-from-bottom-3 order-2 animate-in fill-mode-both delay-200 duration-500 md:order-1">
+					<Composer tools={composerHeader} />
+				</div>
+				<p className="order-3 mt-2 px-2 text-center text-[11px] text-fg-muted">
+					Answers can be wrong. Check the cited source before relying on it.
+				</p>
+				<ComposerSpacer />
 			</ThreadPrimitive.ViewportFooter>
 		</ThreadPrimitive.Viewport>
 	</ThreadPrimitive.Root>
 );
+
+// Desktop only: holds the composer mid-screen on an empty thread, then
+// collapses on the first send so the composer glides to the bottom.
+const ComposerSpacer: FC = () => {
+	const isEmpty = useAuiState((s) => s.thread.isEmpty);
+	return (
+		<div
+			aria-hidden="true"
+			className={`order-4 hidden shrink-0 transition-[height] duration-500 ease-out motion-reduce:transition-none md:block ${
+				isEmpty ? "h-[24vh]" : "h-0"
+			}`}
+		/>
+	);
+};
 
 const ThreadMessage: FC = () => {
 	const role = useAuiState((s) => s.message.role);
@@ -117,7 +136,7 @@ const ThreadScrollToBottom: FC = () => (
 		<TooltipIconButton
 			tooltip="Scroll to bottom"
 			variant="outline"
-			className="aui-thread-scroll-to-bottom absolute -top-12 z-10 size-9 self-center rounded-full border-border bg-surface text-fg shadow-md hover:bg-surface-2 disabled:invisible"
+			className="aui-thread-scroll-to-bottom absolute -top-12 z-10 size-9 self-center rounded-full border-border bg-surface text-fg shadow-md transition-[opacity,translate] duration-200 hover:bg-surface-2 disabled:pointer-events-none disabled:translate-y-2 disabled:opacity-0"
 		>
 			<ArrowDownIcon />
 		</TooltipIconButton>
@@ -196,30 +215,23 @@ function startersFor(options: ScopeOptions | null) {
 	];
 }
 
-// Desktop: greeting, composer and chips stacked in the middle of the screen
-// (Grok / Meta AI web). Phones: greeting centred, chips in a sideways-
-// scrolling row, composer pinned to the bottom where the thumb and the
-// keyboard are (their mobile apps) — CSS `order` swaps the last two.
-const ThreadWelcome: FC<{
-	sourceOptions: ScopeOptions | null;
-	composer: ReactNode;
-}> = ({ sourceOptions, composer }) => (
-	<div className="aui-thread-welcome-root mx-auto flex w-full max-w-(--thread-max-width) grow flex-col pb-[max(env(safe-area-inset-bottom),0.75rem)] md:justify-center md:pb-16">
-		<div className="flex grow flex-col items-center justify-center px-2 pb-6 text-center md:grow-0 md:pb-8">
-			<BrandMark className="fade-in zoom-in-90 mb-4 size-10 animate-in fill-mode-both duration-500" />
-			<h1 className="fade-in slide-in-from-bottom-2 animate-in fill-mode-both text-balance font-semibold text-2xl tracking-tight delay-75 duration-500 sm:text-3xl">
-				What do you want to know?
-			</h1>
-			<p className="fade-in slide-in-from-bottom-2 mt-2 max-w-md animate-in fill-mode-both text-balance text-fg-muted text-sm delay-150 duration-500 sm:text-base">
-				{sourceOptions
-					? `Ask a regulatory question. Answers cite the exact document, edition and section from ${sourceOptions.collections.map((c) => c.label).join(", ")}.`
-					: "Ask a regulatory question. Answers cite the CNSC REGDOC and section."}
-			</p>
-		</div>
-		<div className="fade-in slide-in-from-bottom-3 order-3 animate-in fill-mode-both delay-200 duration-500 md:order-none">
-			{composer}
-		</div>
-		<StarterQuestions starters={startersFor(sourceOptions)} />
+// Greeting for an empty thread. It fills the space above the footer: on
+// desktop it sits just above the centred composer, on phones it is centred
+// in the screen with the chips and composer at the bottom (Grok / Meta AI
+// apps). The chips and composer live in the footer (see Thread).
+const ThreadWelcome: FC<{ sourceOptions: ScopeOptions | null }> = ({
+	sourceOptions,
+}) => (
+	<div className="aui-thread-welcome-root mx-auto flex w-full max-w-(--thread-max-width) grow flex-col items-center justify-center px-2 pb-6 text-center md:justify-end md:pb-8">
+		<BrandMark className="fade-in zoom-in-90 mb-4 size-10 animate-in fill-mode-both duration-500" />
+		<h1 className="fade-in slide-in-from-bottom-2 animate-in fill-mode-both text-balance font-semibold text-2xl tracking-tight delay-75 duration-500 sm:text-3xl">
+			What do you want to know?
+		</h1>
+		<p className="fade-in slide-in-from-bottom-2 mt-2 max-w-md animate-in fill-mode-both text-balance text-fg-muted text-sm delay-150 duration-500 sm:text-base">
+			{sourceOptions
+				? `Ask a regulatory question. Answers cite the exact document, edition and section from ${sourceOptions.collections.map((c) => c.label).join(", ")}.`
+				: "Ask a regulatory question. Answers cite the CNSC REGDOC and section."}
+		</p>
 	</div>
 );
 
@@ -231,7 +243,7 @@ const StarterQuestions: FC<{
 	// replacing our old launchedRef + setLaunched state. It also calls
 	// `thread.append()` directly instead of stuffing the composer and calling
 	// send, so the text never flashes in the input box.
-	<div className="aui-thread-welcome-suggestions order-2 -mx-3 flex gap-2 overflow-x-auto px-3 pb-3 [scrollbar-width:none] sm:-mx-4 sm:px-4 md:order-none md:mx-0 md:mt-4 md:flex-wrap md:justify-center md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
+	<div className="aui-thread-welcome-suggestions order-1 -mx-3 flex gap-2 overflow-x-auto px-3 pb-3 [scrollbar-width:none] sm:-mx-4 sm:px-4 md:order-2 md:mx-0 md:mt-4 md:flex-wrap md:justify-center md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
 		{starters.map((s, i) => (
 			<ThreadPrimitive.Suggestion key={s.prompt} prompt={s.prompt} send asChild>
 				<button
@@ -285,7 +297,7 @@ const ComposerAction: FC = () => (
 					type="button"
 					variant="ghost"
 					size="icon"
-					className="aui-composer-send size-9 shrink-0 rounded-full bg-fg text-bg hover:bg-fg/85 hover:text-bg disabled:bg-fg/15 disabled:text-fg-muted disabled:opacity-100"
+					className="aui-composer-send zoom-in-75 fade-in size-9 shrink-0 animate-in rounded-full bg-fg text-bg transition-[background-color,color,scale] duration-150 hover:bg-fg/85 hover:text-bg active:scale-90 disabled:bg-fg/15 disabled:text-fg-muted disabled:opacity-100"
 					aria-label="Send message"
 				>
 					<ArrowUpIcon className="aui-composer-send-icon size-[18px]" />
@@ -298,7 +310,7 @@ const ComposerAction: FC = () => (
 					type="button"
 					variant="ghost"
 					size="icon"
-					className="aui-composer-cancel size-9 shrink-0 rounded-full bg-fg text-bg hover:bg-fg/85 hover:text-bg"
+					className="aui-composer-cancel zoom-in-75 fade-in size-9 shrink-0 animate-in rounded-full bg-fg text-bg transition-[background-color,scale] duration-150 hover:bg-fg/85 hover:text-bg active:scale-90"
 					aria-label="Stop generating"
 				>
 					<SquareIcon className="aui-composer-cancel-icon size-3 fill-current" />
@@ -364,7 +376,7 @@ const ThinkingPill: FC = () => {
 		if (!isRunning || hasText) return;
 		const id = setInterval(
 			() => setIdx((i) => (i + 1) % THINKING_VERBS.length),
-			1200,
+			2000,
 		);
 		return () => clearInterval(id);
 	}, [isRunning, hasText]);
@@ -381,10 +393,7 @@ const ThinkingPill: FC = () => {
 				aria-hidden="true"
 				className="size-2 animate-breathe rounded-full bg-fg-muted motion-reduce:animate-none"
 			/>
-			<span
-				key={idx}
-				className="bg-[linear-gradient(90deg,var(--text-muted)_0%,var(--text-muted)_35%,var(--text)_50%,var(--text-muted)_65%,var(--text-muted)_100%)] bg-size-[250%_100%] bg-clip-text text-transparent [--shimmer-duration:1800ms] motion-safe:animate-shimmer"
-			>
+			<span className="bg-[linear-gradient(90deg,var(--text-muted)_0%,var(--text-muted)_35%,var(--text)_50%,var(--text-muted)_65%,var(--text-muted)_100%)] bg-size-[250%_100%] bg-clip-text text-transparent [--shimmer-duration:1800ms] motion-safe:animate-shimmer">
 				{THINKING_VERBS[idx]}…
 			</span>
 		</div>
@@ -426,7 +435,7 @@ const AssistantMessage: FC = () => {
 	return (
 		<CitationSourcesProvider value={citationSources}>
 			<MessagePrimitive.Root
-				className="aui-assistant-message-root fade-in relative mx-auto w-full max-w-(--thread-max-width) animate-in pt-1 pb-4 duration-200"
+				className="aui-assistant-message-root fade-in group/msg relative mx-auto w-full max-w-(--thread-max-width) animate-in pt-1 pb-4 duration-200"
 				data-role="assistant"
 			>
 				<div className="aui-assistant-message-content wrap-break-word px-1 text-[15px] text-fg leading-7 sm:px-2">
@@ -507,51 +516,61 @@ const ScopeNoticeActions: FC<{ notice: ScopeNoticePayload }> = ({ notice }) => {
 	);
 };
 
-const AssistantActionBar: FC = () => (
-	<ActionBarPrimitive.Root
-		hideWhenRunning
-		autohide="not-last"
-		className="aui-assistant-action-bar-root flex gap-0.5 text-fg-muted [&_button]:size-8 [&_button]:rounded-full [&_button:hover]:bg-surface-2 [&_button:hover]:text-fg"
-	>
-		<ActionBarPrimitive.Copy asChild>
-			<TooltipIconButton tooltip="Copy">
-				<AuiIf condition={(s) => s.message.isCopied}>
-					<CheckIcon />
-				</AuiIf>
-				<AuiIf condition={(s) => !s.message.isCopied}>
-					<CopyIcon />
-				</AuiIf>
-			</TooltipIconButton>
-		</ActionBarPrimitive.Copy>
-		<ActionBarPrimitive.Reload asChild>
-			<TooltipIconButton tooltip="Regenerate">
-				<RefreshCwIcon />
-			</TooltipIconButton>
-		</ActionBarPrimitive.Reload>
-		<ActionBarMorePrimitive.Root>
-			<ActionBarMorePrimitive.Trigger asChild>
-				<TooltipIconButton
-					tooltip="More"
-					className="data-[state=open]:bg-accent"
-				>
-					<MoreHorizontalIcon />
+// Always mounted (autohide="never") so it can fade: the latest answer shows
+// its actions; older answers reveal them on hover / keyboard focus, and
+// always on touch screens, where there is no hover to reveal them.
+const AssistantActionBar: FC = () => {
+	const isLast = useAuiState((s) => s.message.isLast);
+	return (
+		<ActionBarPrimitive.Root
+			hideWhenRunning
+			autohide="never"
+			className={`aui-assistant-action-bar-root fade-in flex animate-in gap-0.5 text-fg-muted transition-opacity duration-200 [&_button:hover]:bg-surface-2 [&_button:hover]:text-fg [&_button]:size-8 [&_button]:rounded-full ${
+				isLast
+					? ""
+					: "opacity-0 focus-within:opacity-100 group-hover/msg:opacity-100 [@media(hover:none)]:opacity-100"
+			}`}
+		>
+			<ActionBarPrimitive.Copy asChild>
+				<TooltipIconButton tooltip="Copy">
+					<AuiIf condition={(s) => s.message.isCopied}>
+						<CheckIcon />
+					</AuiIf>
+					<AuiIf condition={(s) => !s.message.isCopied}>
+						<CopyIcon />
+					</AuiIf>
 				</TooltipIconButton>
-			</ActionBarMorePrimitive.Trigger>
-			<ActionBarMorePrimitive.Content
-				side="bottom"
-				align="start"
-				className="aui-action-bar-more-content z-50 min-w-40 overflow-hidden rounded-xl border border-border bg-surface p-1 text-fg shadow-lg"
-			>
-				<ActionBarPrimitive.ExportMarkdown asChild>
-					<ActionBarMorePrimitive.Item className="aui-action-bar-more-item flex cursor-pointer select-none items-center gap-2 rounded-lg px-2.5 py-2 text-sm outline-none hover:bg-surface-2 focus:bg-surface-2">
-						<DownloadIcon className="size-4" />
-						Export as Markdown
-					</ActionBarMorePrimitive.Item>
-				</ActionBarPrimitive.ExportMarkdown>
-			</ActionBarMorePrimitive.Content>
-		</ActionBarMorePrimitive.Root>
-	</ActionBarPrimitive.Root>
-);
+			</ActionBarPrimitive.Copy>
+			<ActionBarPrimitive.Reload asChild>
+				<TooltipIconButton tooltip="Regenerate">
+					<RefreshCwIcon />
+				</TooltipIconButton>
+			</ActionBarPrimitive.Reload>
+			<ActionBarMorePrimitive.Root>
+				<ActionBarMorePrimitive.Trigger asChild>
+					<TooltipIconButton
+						tooltip="More"
+						className="data-[state=open]:bg-accent"
+					>
+						<MoreHorizontalIcon />
+					</TooltipIconButton>
+				</ActionBarMorePrimitive.Trigger>
+				<ActionBarMorePrimitive.Content
+					side="bottom"
+					align="start"
+					className="aui-action-bar-more-content z-50 min-w-40 overflow-hidden rounded-xl border border-border bg-surface p-1 text-fg shadow-lg"
+				>
+					<ActionBarPrimitive.ExportMarkdown asChild>
+						<ActionBarMorePrimitive.Item className="aui-action-bar-more-item flex cursor-pointer select-none items-center gap-2 rounded-lg px-2.5 py-2 text-sm outline-none hover:bg-surface-2 focus:bg-surface-2">
+							<DownloadIcon className="size-4" />
+							Export as Markdown
+						</ActionBarMorePrimitive.Item>
+					</ActionBarPrimitive.ExportMarkdown>
+				</ActionBarMorePrimitive.Content>
+			</ActionBarMorePrimitive.Root>
+		</ActionBarPrimitive.Root>
+	);
+};
 
 const UserMessage: FC = () => (
 	<MessagePrimitive.Root
@@ -571,7 +590,7 @@ const UserMessage: FC = () => (
 const UserActionBar: FC = () => (
 	<ActionBarPrimitive.Root
 		hideWhenRunning
-		className="aui-user-action-bar-root flex gap-0.5 text-fg-muted opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100 [&_button]:size-8 [&_button]:rounded-full [&_button:hover]:bg-surface-2 [&_button:hover]:text-fg"
+		className="aui-user-action-bar-root flex gap-0.5 text-fg-muted opacity-0 transition-opacity duration-200 focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100 [&_button]:size-8 [&_button]:rounded-full [&_button:hover]:bg-surface-2 [&_button:hover]:text-fg"
 	>
 		<ActionBarPrimitive.Copy asChild>
 			<TooltipIconButton tooltip="Copy">

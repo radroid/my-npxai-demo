@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
+import { ChevronDownIcon } from "lucide-react";
 import { useId, useState } from "react";
 import {
 	COLLECTIONS,
@@ -55,25 +55,32 @@ export function SourcesPanel({ data }: SourcesPanelProps) {
 					Sources · {count} snippet{count === 1 ? "" : "s"}
 					{v2 ? <ScopeLine payload={v2} /> : null}
 				</span>
-				{open ? (
-					<ChevronUpIcon aria-hidden="true" className="size-4 shrink-0" />
-				) : (
-					<ChevronDownIcon aria-hidden="true" className="size-4 shrink-0" />
-				)}
+				<ChevronDownIcon
+					aria-hidden="true"
+					className={`size-4 shrink-0 transition-transform duration-300 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
+				/>
 			</button>
-			{open && (
-				<ol
-					id={bodyId}
-					className="fade-in slide-in-from-top-1 mt-2 animate-in space-y-2 rounded-2xl border border-border bg-surface p-2 duration-200"
-				>
-					{v2
-						? v2.sources.map((s) => <SourceItemV2 key={s.sid} source={s} />)
-						: (data as { chunks: SourceChunk[] }).chunks.map((c, idx) => (
-								<LegacySourceItem key={c.id} chunk={c} index={idx} />
-							))}
-				</ol>
-			)}
-			{open && v2 ? <Attributions sources={v2.sources} /> : null}
+			{/* Height animates open AND closed: a 0fr → 1fr grid row around an
+			    overflow-hidden child. Closed content is `inert` (unfocusable,
+			    hidden from assistive tech) while it stays mounted. */}
+			<div
+				id={bodyId}
+				inert={!open}
+				className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
+					open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+				}`}
+			>
+				<div className="min-h-0 overflow-hidden">
+					<ol className="mt-2 space-y-2 rounded-2xl border border-border bg-surface p-2">
+						{v2
+							? v2.sources.map((s) => <SourceItemV2 key={s.sid} source={s} />)
+							: (data as { chunks: SourceChunk[] }).chunks.map((c, idx) => (
+									<LegacySourceItem key={c.id} chunk={c} index={idx} />
+								))}
+					</ol>
+					{v2 ? <Attributions sources={v2.sources} /> : null}
+				</div>
+			</div>
 		</div>
 	);
 }

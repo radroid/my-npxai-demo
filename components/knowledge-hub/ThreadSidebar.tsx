@@ -91,7 +91,7 @@ function ThreadRow({ onNavigate }: { onNavigate?: () => void }) {
 				className={`group relative flex items-center gap-1 rounded-lg ${
 					isActive
 						? "bg-surface-2"
-						: "hover:bg-surface-2/50 focus-within:bg-surface-2/50"
+						: "transition-colors hover:bg-surface-2 focus-within:bg-surface-2"
 				}`}
 			>
 				{editing ? (
@@ -132,9 +132,11 @@ function ThreadRow({ onNavigate }: { onNavigate?: () => void }) {
 				)}
 				{!editing ? (
 					<div
-						// Out of the layout until hover / focus so the title gets the
-						// full row width; always shown on touch screens (no hover).
-						className="mr-1 hidden shrink-0 items-center gap-0.5 group-focus-within:flex group-hover:flex [@media(hover:none)]:flex"
+						// Desktop: floats over the end of the title and fades in on
+						// hover / focus, so the title keeps the full row width and
+						// never re-truncates under the cursor. Touch screens (no
+						// hover): always shown, in the row's flow, with bigger targets.
+						className="absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-0.5 bg-linear-to-l from-surface-2 from-70% to-transparent pl-6 opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:static [@media(hover:none)]:mr-1 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:bg-none [@media(hover:none)]:pl-0 [@media(hover:none)]:opacity-100 [&_button]:[@media(hover:none)]:size-9"
 					>
 						<button
 							type="button"
@@ -143,7 +145,7 @@ function ThreadRow({ onNavigate }: { onNavigate?: () => void }) {
 								setDraft(title);
 								setEditing(true);
 							}}
-							className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded text-fg-muted transition-colors hover:bg-surface hover:text-fg focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+							className="inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-fg-muted transition-colors hover:bg-surface hover:text-fg focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
 						>
 							<PencilIcon className="h-3.5 w-3.5" aria-hidden="true" />
 						</button>
@@ -151,7 +153,7 @@ function ThreadRow({ onNavigate }: { onNavigate?: () => void }) {
 							<button
 								type="button"
 								aria-label="Delete thread"
-								className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded text-fg-muted transition-colors hover:bg-surface hover:text-danger focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+								className="inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-fg-muted transition-colors hover:bg-surface hover:text-danger focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
 							>
 								<Trash2Icon className="h-3.5 w-3.5" aria-hidden="true" />
 							</button>

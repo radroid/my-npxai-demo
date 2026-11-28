@@ -127,14 +127,14 @@ check(
 		!/composerHeader\s*=/.test(threadSig[1]),
 	threadSig?.[1],
 );
-// 2026-11-27 redesign: the toggle moved INTO the composer's tool row and
-// the composer renders in two places (centred on an empty thread, docked
-// after). Both must pass composerHeader through bare as `tools`, and the
-// tool slot renders `{tools}` bare, so undefined still renders nothing.
+// 2026-11-27 redesign: the toggle moved INTO the composer's tool row. The
+// one composer (it slides from mid-screen to the bottom) must pass
+// composerHeader through bare as `tools`, and the tool slot renders
+// `{tools}` bare, so undefined still renders nothing.
 const composerUses = threadSrc.match(/<Composer tools=\{composerHeader\} \/>/g);
 check(
-	"composerHeader is passed bare to both composer placements",
-	composerUses !== null && composerUses.length === 2,
+	"composerHeader is passed bare to the single composer",
+	composerUses !== null && composerUses.length === 1,
 	composerUses,
 );
 check(

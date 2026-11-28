@@ -29,7 +29,8 @@ const MarkdownTextImpl = () => {
 	return (
 		<MarkdownTextPrimitive
 			remarkPlugins={[remarkGfm]}
-			className="aui-md"
+			// Fades in as the first tokens land, taking over from the thinking line.
+			className="aui-md fade-in animate-in duration-300"
 			components={defaultComponents}
 		/>
 	);
