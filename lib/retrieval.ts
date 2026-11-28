@@ -515,6 +515,13 @@ export interface RetrievalOptions {
 		 * match takes the last slot.
 		 */
 		bindingRefs?: readonly string[];
+		/**
+		 * doc_refs this question must not search at all (lib/sources/
+		 * topic-scope.ts: transport documents for a non-transport question).
+		 * Their rows never enter the pool, so they can't take envelope slots
+		 * or set the refusal gate's top similarity.
+		 */
+		excludeDocRefs?: readonly string[];
 	};
 	// ADDITIVE (Phase 12): per-collection gate values; see DEFAULT_THRESHOLDS.
 	thresholds?: RetrievalThresholds;
@@ -865,6 +872,7 @@ export async function retrieveChunks(
 	// call shape unchanged. v2: match_source_chunks, which filters to the
 	// requested, publicly searchable, rights-cleared, current documents
 	// BEFORE ranking (supabase/migrations/20261001000000_*).
+	const excluded = new Set(opts.source?.excludeDocRefs ?? []);
 	const match = async (
 		embedding: number[],
 		count: number,
@@ -887,7 +895,9 @@ export async function retrieveChunks(
 			...(docRefs && docRefs.length > 0 ? { doc_refs: [...docRefs] } : {}),
 		});
 		return {
-			rows: ((data ?? []) as SourceMatchRow[]).map(fromSourceRow),
+			rows: ((data ?? []) as SourceMatchRow[])
+				.filter((r) => !excluded.has(r.doc_ref))
+				.map(fromSourceRow),
 			error,
 		};
 	};
