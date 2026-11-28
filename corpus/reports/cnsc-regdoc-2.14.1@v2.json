@@ -1,0 +1,32 @@
+{
+	"id": "cnsc-regdoc-2.14.1@v2",
+	"register_version": "2026-11-27.1",
+	"outcome": "dry-run",
+	"sha256": "a5b76da093954d619c5cdc65557668bca09b2ce2105a292038d81ec01f21026d",
+	"chunks": 158,
+	"requirement_chunks": 134,
+	"chunks_with_page": 0,
+	"sections_sample": [
+		"Preface",
+		"1.1 Purpose",
+		"1.2 Scope",
+		"1.3 Relevant Canadian legislation",
+		"1.4 Relevant international regulations, codes and standards and guidance",
+		"2 Information Incorporated by Reference in the Packaging and Transport of Nuclear Substances Regulations, 2015",
+		"References",
+		"CNSC Regulatory Document Series"
+	],
+	"report": {
+		"adapter": "cnsc-html",
+		"parser_version": "cnsc-html@1",
+		"pages": null,
+		"boilerplate_lines_removed": 0,
+		"toc_lines_removed": 0,
+		"warnings": [],
+		"sections": 8,
+		"paragraphs": 298,
+		"chars": 250850,
+		"alpha_ratio": 0.787,
+		"word_like_ratio": 0.977
+	}
+}

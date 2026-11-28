@@ -57,9 +57,13 @@ const BINDING_PRESENCE_GAP = 0.2;
 // match_source_chunks reads at most doc_refs[1:10].
 const DOC_REFS_PER_CALL = 10;
 
-// Recognizes "REGDOC-X.X", "REGDOC-X.X.X", "REGDOC 2.5.2", "NSCA" in user
-// query text. Returns the canonical regdoc_id form.
-const QUERY_DOC_RE = /\b(?:REGDOC[\s-]?(\d+(?:\.\d+){1,3})|(NSCA))\b/gi;
+// Recognizes "REGDOC-X.X", "REGDOC-X.X.X", "REGDOC 2.5.2", "NSCA", and the
+// multi-volume form "REGDOC-2.11.1-VolII" in user query text. Returns the
+// canonical regdoc_id form. The -Vol suffix MUST be captured: without it a
+// query naming "REGDOC-2.11.1-VolII" would resolve to the base id
+// "REGDOC-2.11.1" (which is Volume I in the corpus) and boost the wrong volume.
+const QUERY_DOC_RE =
+	/\b(?:REGDOC[\s-]?(\d+(?:\.\d+){1,3}(?:-Vol[IVX]+)?)|(NSCA))\b/gi;
 
 // Concept → REGDOC map for queries that don't name the doc explicitly but
 // lean on a CNSC term of art. Used only as a hint for the query-expansion
@@ -511,6 +515,13 @@ export interface RetrievalOptions {
 		 * match takes the last slot.
 		 */
 		bindingRefs?: readonly string[];
+		/**
+		 * doc_refs this question must not search at all (lib/sources/
+		 * topic-scope.ts: transport documents for a non-transport question).
+		 * Their rows never enter the pool, so they can't take envelope slots
+		 * or set the refusal gate's top similarity.
+		 */
+		excludeDocRefs?: readonly string[];
 	};
 	// ADDITIVE (Phase 12): per-collection gate values; see DEFAULT_THRESHOLDS.
 	thresholds?: RetrievalThresholds;
@@ -861,6 +872,7 @@ export async function retrieveChunks(
 	// call shape unchanged. v2: match_source_chunks, which filters to the
 	// requested, publicly searchable, rights-cleared, current documents
 	// BEFORE ranking (supabase/migrations/20261001000000_*).
+	const excluded = new Set(opts.source?.excludeDocRefs ?? []);
 	const match = async (
 		embedding: number[],
 		count: number,
@@ -883,7 +895,9 @@ export async function retrieveChunks(
 			...(docRefs && docRefs.length > 0 ? { doc_refs: [...docRefs] } : {}),
 		});
 		return {
-			rows: ((data ?? []) as SourceMatchRow[]).map(fromSourceRow),
+			rows: ((data ?? []) as SourceMatchRow[])
+				.filter((r) => !excluded.has(r.doc_ref))
+				.map(fromSourceRow),
 			error,
 		};
 	};

@@ -75,6 +75,7 @@ import {
 import {
 	bindingPresenceRefs,
 	namedReferenceLinks,
+	textDocRefs,
 } from "../lib/sources/manifest";
 import {
 	parseRegister,
@@ -94,6 +95,7 @@ import {
 	useSourceScope,
 } from "../lib/sources/scope-store";
 import { thresholdsFor } from "../lib/sources/thresholds";
+import { excludedDocRefs } from "../lib/sources/topic-scope";
 
 // sha256 of JSON.stringify(chunkDoc over scraped_regdocs/) — identical to
 // main's chunker (verified byte-for-byte 2026-10-01). Change it only together
@@ -1042,6 +1044,125 @@ check(
 	check(
 		"a lone unknown document id is NOT echoed into the envelope cues",
 		lone.absentDocs.length === 0 && lone.unretrievedDocs.length === 0,
+	);
+}
+
+// Transport documents answer transport questions only (PLAN.md 2026-11-27).
+{
+	const worker = "What are the radiation protection requirements for workers?";
+	check(
+		"a broad worker question leaves out both REGDOC-2.14.1 volumes",
+		JSON.stringify(excludedDocRefs(worker, [])) ===
+			'["REGDOC-2.14.1","REGDOC-2.14.1-VolII"]',
+		excludedDocRefs(worker, []),
+	);
+	const keeps: Array<[string, string[]]> = [
+		["What dose records apply when transporting a source?", []],
+		["Who keeps dose records for a shipment of Co-60?", []],
+		["What labels does a Type A package need?", []],
+		["Do carriers need a radiation protection program?", []],
+		["What does REGDOC-2.14.1 cover?", ["REGDOC-2.14.1"]],
+		["What does REGDOC-2.14.1-VolII require?", ["REGDOC-2.14.1-VolII"]],
+	];
+	for (const [q, named] of keeps) {
+		check(
+			`transport documents stay searchable: "${q}"`,
+			excludedDocRefs(q, named).length === 0,
+		);
+	}
+	check(
+		"'relationship' is not a transport word",
+		excludedDocRefs("What is the relationship between ALARA and dose?", [])
+			.length === 2,
+	);
+	check(
+		"each excluded ref is a registered CNSC text document",
+		excludedDocRefs(worker, []).every((r) =>
+			textDocRefs("cnsc", false).includes(r),
+		),
+	);
+	check(
+		"a volume named in REGDOC-x-VolN form resolves to its exact register doc_ref",
+		JSON.stringify(
+			extractNamedDocs("What does REGDOC-2.7.2-VolII require?", ["cnsc"]),
+		) === '["REGDOC-2.7.2-VolII"]' &&
+			textDocRefs("cnsc", false).includes("REGDOC-2.7.2-VolII"),
+	);
+
+	const cnscRow = (id: number, ref: string, sim: number) => ({
+		id,
+		document_key: `cnsc-${ref.toLowerCase()}`,
+		doc_ref: ref,
+		label: `CNSC ${ref}`,
+		title: ref,
+		publisher: "CNSC",
+		jurisdiction: "CA",
+		collection: "cnsc",
+		document_kind: "regulatory_document",
+		legal_force: "mixed",
+		edition: "x",
+		status: "current",
+		as_of: "2026-11-27",
+		canonical_url:
+			"https://www.cnsc-ccsn.gc.ca/eng/acts-and-regulations/regulatory-documents/published/html/regdoc2-7-1v1-1/",
+		attribution: null,
+		section_number: "1",
+		section_title: null,
+		page_start: null,
+		page_end: null,
+		locator_url: null,
+		chunk_text: "The licensee shall keep doses ALARA.",
+		requirement_type: "requirement",
+		similarity: sim,
+	});
+	const deps = {
+		supabase: {
+			rpc: async () => ({
+				data: [
+					cnscRow(31, "REGDOC-2.14.1-VolII", 0.7),
+					cnscRow(32, "REGDOC-2.14.1", 0.69),
+					cnscRow(33, "REGDOC-2.7.1", 0.6),
+				],
+				error: null,
+			}),
+		} as unknown as Parameters<typeof retrieveForScope>[2]["supabase"],
+		openai: {
+			embeddings: {
+				create: async ({ input }: { input: string[] }) => ({
+					data: input.map(() => ({ embedding: [0.1] })),
+				}),
+			},
+		} as unknown as Parameters<typeof retrieveForScope>[2]["openai"],
+		recordUsage: async () => {},
+	};
+	const cnsc = {
+		kind: "single",
+		collection: "cnsc",
+		via: "auto_detected",
+		historical: false,
+	} as const;
+	const broad = await retrieveForScope(worker, cnsc, deps, 8);
+	check(
+		"retrieval: a broad worker question gets no transport snippet, and keeps the facility one",
+		broad.chunks.every((c) => !c.regdoc_id.startsWith("REGDOC-2.14.1")) &&
+			broad.chunks.some((c) => c.regdoc_id === "REGDOC-2.7.1"),
+		broad.chunks.map((c) => c.regdoc_id),
+	);
+	check(
+		"retrieval: the excluded snippets don't set the refusal gate's top similarity",
+		broad.topSim === 0.6,
+		broad.topSim,
+	);
+	const transport = await retrieveForScope(
+		"What are the radiation protection requirements for workers during transport?",
+		cnsc,
+		deps,
+		8,
+	);
+	check(
+		"retrieval: a transport question still gets the transport snippets",
+		transport.chunks.some((c) => c.regdoc_id === "REGDOC-2.14.1-VolII"),
+		transport.chunks.map((c) => c.regdoc_id),
 	);
 }
 

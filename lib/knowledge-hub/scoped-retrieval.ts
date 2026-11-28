@@ -33,6 +33,7 @@ import {
 	scopeKey as scopeKeyOf,
 } from "../sources/scope";
 import { thresholdsFor } from "../sources/thresholds";
+import { excludedDocRefs } from "../sources/topic-scope";
 
 export type SearchScope = Extract<
 	ResolvedScope,
@@ -114,6 +115,7 @@ export async function retrieveForScope(
 		[...refsByCollection.values()].some((refs) =>
 			refs.some((ref) => refMatchesMention(ref, mention)),
 		);
+	const excludeDocRefs = excludedDocRefs(query, named);
 
 	const results = await Promise.all(
 		collections.map(async (collection) => {
@@ -140,6 +142,7 @@ export async function retrieveForScope(
 					includeHistorical: scope.historical,
 					docRefGroups,
 					bindingRefs: bindingPresenceRefs(collection, scope.historical),
+					excludeDocRefs,
 				},
 				thresholds: t,
 				precomputedEmbeddings,

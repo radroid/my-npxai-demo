@@ -56,9 +56,11 @@ After a **CNSC parser change**, `sources:fetch` reports a CNSC text-hash mismatc
 
 **Manual import for blocked hosts.** `www.nra.go.jp` returns 403 to the identifying non-browser user agent. We don't spoof a browser, so those two entries are `ingest: false`. To include them, download each PDF in a browser and run `bun run sources:fetch --import <document_key>@<version_key> <file>`. That verifies and pins the file. Then set `ingest: true` and re-run publish. They also need a rights decision first; see PLAN.md → Needs human decision.
 
-**Cost.** A full publish from empty embeds about 6.4k chunks, roughly 3M tokens or about $0.40 with text-embedding-3-large. The CNSC backfill copies the existing embeddings, so it costs nothing. A rerun re-embeds only editions whose pinned checksum, parser + chunker version or embedding model changed; everything else just gets a metadata refresh (`--reembed` forces it). Audit, parity, recall and calibration only embed questions (under $0.01). The two eval suites call the chat model: about 24 + 32×3 generations with gpt-4o-mini.
+**Cost.** A full publish from empty embeds about 8.2k chunks, roughly 4M tokens or about $0.52 with text-embedding-3-large (6.4k for the Phase 12 sources, plus 1.8k for the 25 CNSC guidance REGDOCs from PR #15). The CNSC backfill copies the existing embeddings, so it costs nothing. A rerun re-embeds only editions whose pinned checksum, parser + chunker version or embedding model changed; everything else just gets a metadata refresh (`--reembed` forces it). Audit, parity, recall and calibration only embed questions (under $0.01). The two eval suites call the chat model: about 24 + 32×3 generations with gpt-4o-mini.
 
 ## 4. Release evidence (local, 2026-10-01)
+
+> The numbers below are for register v2026-10-01.3 (103 entries). Register v2026-11-27.1 adds PR #15's 26 CNSC guidance REGDOCs (25 text, 1 link-only) and a transport-scope rule. Those checks haven't been re-run yet; the commands and the gate are in `docs/best-practices-corpus.md`.
 
 Reports live in `corpus/reports/`. The numbers come from the isolated local stack with real OpenAI calls. The model runs used fix round 6 (`86ef2f7`). Rounds 7–11 changed only scope routing and the lint: all 46 sources-suite cases route identically under rounds 6–11, and the round-11 lint gives the same flags as round 6 on every cited sentence of the stored sources-suite answers (both checked offline; CNSC answers are not stored, so their note count was not re-measured). Chat model: gpt-4o-mini (prompt `2026-10-01.v2.6`).
 
@@ -105,7 +107,7 @@ Per-case differences (legacy over 8 runs → v2 over 9):
 Read `supabase/LOCAL.md` → "Applying to hosted" first. **Never `db push --include-all`** against hosted, and never `db reset --linked`.
 
 1. **Preflight.**
-   - Run `bunx supabase db push --dry-run --linked`. It must list **only** `20261001000000_source_documents_and_chunks.sql`.
+   - Run `bunx supabase db push --dry-run --linked`. It must list **only** `20261001000000_source_documents_and_chunks.sql` and `20261127000000_service_role_regdoc_chunks_select.sql` (a `GRANT SELECT` the CNSC backfill and eval runner need on a fresh stack; harmless if hosted already has it).
    - If it lists the five reconstructed foundational migrations, stop and follow LOCAL.md's `migration repair` step. Do not add `--include-all`.
 2. **Migrate:** `bunx supabase db push --linked`. This is additive, and only CNSC starts searchable in `source_collections`.
 3. **Publish:**

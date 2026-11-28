@@ -1,0 +1,32 @@
+{
+	"id": "cnsc-regdoc-2.2.3-vol1@v1-1",
+	"register_version": "2026-11-27.1",
+	"outcome": "dry-run",
+	"sha256": "d0e1b985e0a1487f80b4dd5a3be263fd7f23cd22c3c8e6f310f34c522d2a0e02",
+	"chunks": 6,
+	"requirement_chunks": 3,
+	"chunks_with_page": 0,
+	"sections_sample": [
+		"Preface",
+		"1 Introduction",
+		"1.1 Purpose",
+		"1.2 Scope",
+		"1.3 Relevant legislation",
+		"2 Exposure Device Operators",
+		"Reference",
+		"CNSC Regulatory Document Series"
+	],
+	"report": {
+		"adapter": "cnsc-html",
+		"parser_version": "cnsc-html@1",
+		"pages": null,
+		"boilerplate_lines_removed": 0,
+		"toc_lines_removed": 0,
+		"warnings": [],
+		"sections": 8,
+		"paragraphs": 50,
+		"chars": 6564,
+		"alpha_ratio": 0.806,
+		"word_like_ratio": 0.993
+	}
+}
