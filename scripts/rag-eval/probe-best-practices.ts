@@ -2,14 +2,15 @@
 // Best-practices retrieval probe. Confirms the newly-ingested best-practice
 // documents (evals/best-practices-probes.jsonl) are actually retrievable: for
 // each probe it embeds the question with the SAME model/dims as production,
-// calls the match_regdoc_chunks RPC, and checks whether the expected document
-// appears in the top-k. This is a lightweight coverage check for the corpus
-// expansion — it does NOT replace the full eval (scripts/rag-eval/run.ts).
+// calls the v2 match_source_chunks RPC over the CNSC collection, and checks
+// whether the expected register doc_ref appears in the top-k. This is a
+// lightweight coverage check for the corpus expansion — it does NOT replace
+// the v2 evals (docs/phase-12-sources.md §3).
 //
-// Run against LOCAL supabase (never prod) via inline env, e.g.:
+// Run against LOCAL supabase (never prod) after `bun run sources:publish`:
 //   NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 \
-//   SUPABASE_SERVICE_ROLE_KEY=$(bunx supabase status -o env | grep '^SERVICE_ROLE_KEY=' | cut -d'"' -f2) \
-//   bun run scripts/rag-eval/probe-best-practices.ts [--k=8] [--min-sim=0.35]
+//   SUPABASE_SERVICE_ROLE_KEY="$(bunx supabase status -o env | grep '^SERVICE_ROLE_KEY=' | cut -d'"' -f2)" \
+//   bun run probe:bp [--k=8] [--min-sim=0.35]
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -29,7 +30,7 @@ interface Probe {
 	topic: string;
 }
 interface Match {
-	regdoc_id: string;
+	doc_ref: string;
 	section_number: string | null;
 	similarity: number;
 }
@@ -68,10 +69,12 @@ async function main() {
 			input: p.question,
 			dimensions: EMBEDDING_DIMENSIONS,
 		});
-		const { data, error } = await supabase.rpc("match_regdoc_chunks", {
+		const { data, error } = await supabase.rpc("match_source_chunks", {
 			query_embedding: emb.data[0]?.embedding,
+			collection_ids: ["cnsc"],
 			match_count: K,
 			min_similarity: MIN_SIM,
+			include_historical: false,
 		});
 		if (error) {
 			console.error(`  ${p.probe_id} RPC error: ${error.message}`);
@@ -79,7 +82,7 @@ async function main() {
 			continue;
 		}
 		const matches = (data ?? []) as Match[];
-		const rank = matches.findIndex((m) => m.regdoc_id === p.expected_regdoc_id);
+		const rank = matches.findIndex((m) => m.doc_ref === p.expected_regdoc_id);
 		const found = rank >= 0;
 		if (found) hits++;
 		if (rank === 0) top1++;

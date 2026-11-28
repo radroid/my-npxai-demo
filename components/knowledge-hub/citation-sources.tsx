@@ -51,11 +51,9 @@ export function findCitationMatch(
 	sources: CitationSource[],
 	label: string,
 ): CitationSource | null {
-	// label is "[REGDOC-X.X.X]" or "[REGDOC-X.X.X §Y.Z]" (optionally -VolN)
+	// label is "[REGDOC-X.X.X]" or "[REGDOC-X.X.X §Y.Z]"
 	const inner = label.replace(/^\[|\]$/g, "").trim();
-	const match = inner.match(
-		/^(REGDOC-[\d.]+(?:-Vol[IVX]+)?)(?:\s+§([\d.]+))?$/,
-	);
+	const match = inner.match(/^(REGDOC-[\d.]+)(?:\s+§([\d.]+))?$/);
 	if (!match) return null;
 	const regdocId = match[1];
 	const section = match[2] ?? null;
