@@ -94,8 +94,11 @@ const ANY_CITATION_RE = new RegExp(
 	"g",
 );
 
+// Plain `inline` (not inline-flex): an atomic inline box lets the browser
+// break the line between the chip and the punctuation after it, leaving a
+// lone "." on the next line. nowrap keeps the chip itself on one line.
 const CHIP_BASE =
-	"mx-0.5 inline-flex items-center rounded-full border px-1.5 py-0 font-mono text-[0.7em] leading-[1.4] align-baseline";
+	"mx-0.5 inline whitespace-nowrap rounded-full border px-1.5 py-0 font-mono text-[0.7em] leading-[1.4] align-baseline";
 const CHIP_REQUIREMENT =
 	"border-requirement/40 bg-requirement/10 text-requirement";
 const CHIP_GUIDANCE = "border-guidance/40 bg-guidance/10 text-guidance";

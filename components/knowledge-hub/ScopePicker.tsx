@@ -83,7 +83,8 @@ export function ScopePicker({ options }: { options: ScopeOptions }) {
 			<DropdownMenuContent
 				align="start"
 				side="top"
-				className="w-80 border-border bg-surface text-fg"
+				collisionPadding={12}
+				className="w-80 max-w-[calc(100vw-1.5rem)] border-border bg-surface text-fg"
 			>
 				<DropdownMenuLabel className="text-fg-muted text-xs">
 					Answer from
